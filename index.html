@@ -735,6 +735,9 @@ async function comprobarReservaPendiente() {
       ? resultado.message
       : "";
 
+    document.getElementById("nombre").hidden = resultado.pending;
+    document.getElementById("telefono").hidden = resultado.pending;
+
   } catch(error) {
     console.error(error);
   } finally {
