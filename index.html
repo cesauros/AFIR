@@ -735,6 +735,12 @@ async function comprobarReservaPendiente() {
       ? resultado.message
       : "";
 
+    const ocultarDatos =
+      reservaCreadaEnSesion || resultado.pending;
+
+    document.getElementById("nombre").hidden = ocultarDatos;
+    document.getElementById("telefono").hidden = ocultarDatos;
+
   } catch(error) {
     console.error(error);
   } finally {
@@ -1696,11 +1702,19 @@ async function abrirRifa(id) {
 
   raffleId = nuevoId;
 
+  // REINICIAR ESTADO DE LA SESIÓN ANTERIOR
+  reservaCreadaEnSesion = false;
+  numerosReservaSesion = [];
+  enlaceNotificacion = null;
+  notificacionEnviada = false;
+
   cargaNumerosId++;
   seleccionados = [];
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
+  document.getElementById("nombre").hidden = false;
+  document.getElementById("telefono").hidden = false;
   reservar.hidden = true;
 actualizarBotonReserva();
 
@@ -1756,6 +1770,9 @@ async function cargarRifa() {
 }
 
 document.getElementById("volver").onclick = () => {
+  document.getElementById("nombre").hidden = false;
+  document.getElementById("telefono").hidden = false;
+  
   enlaceNotificacion = null;
   // DETENER STROBE AL SALIR DE LA RIFA
   numerosReservaSesion = [];
@@ -2073,6 +2090,9 @@ reservar.onclick = async () => {
     }
 
     reservaCreadaEnSesion = true;
+
+    document.getElementById("nombre").hidden = true;
+    document.getElementById("telefono").hidden = true;
 
     mensaje.replaceChildren();
 
