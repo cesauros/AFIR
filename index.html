@@ -610,6 +610,7 @@ let reservaCreada = false;
 let danzaActiva = false;
 let celebracionActiva = false;
 let notificacionEnviada = false;
+let reservaCreadaEnSesion = false;
 
 let anguloDanza = 0;
 let ultimoFrameDanza = performance.now();
@@ -695,7 +696,7 @@ async function comprobarReservaPendiente() {
 
     if (!respuesta.ok) return;
 
-    if (!enlaceNotificacion) {
+    if (!reservaCreadaEnSesion) {
       reservar.hidden = resultado.pending;
     }
     if (!resultado.pending && enlaceNotificacion) {
@@ -1729,7 +1730,9 @@ async function cargarRifa() {
 }
 
 document.getElementById("volver").onclick = () => {
-
+  enlaceNotificacion = null;
+  reservaCreadaEnSesion = false;
+  notificacionEnviada = false;
   celebracionActiva = false;
   danzaActiva = false;
   grid.classList.remove("celebracion");
@@ -1951,6 +1954,7 @@ reservar.onclick = async () => {
     grid.classList.remove("celebracion");
   
     enlaceNotificacion = null;
+    reservar.hidden = true;
     reservar.textContent = "Confirmar reserva";
     return;
   }
@@ -2024,6 +2028,8 @@ reservar.onclick = async () => {
         resultado.error || "No se pudo completar la reserva"
       );
     }
+
+    reservaCreadaEnSesion = true;
 
     mensaje.replaceChildren();
 
