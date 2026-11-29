@@ -2029,22 +2029,22 @@ reservar.onclick = async () => {
       );
     }
 
-    reservaCreadaEnSesion = true;
+        reservaCreadaEnSesion = true;
 
-    mensaje.replaceChildren();
-
-    enlaceNotificacion = resultado.admin_whatsapp_url;
-    reservar.hidden = false;
-
-    const numerosComprados = [...seleccionados];
-
-    seleccionados = [];
-
-    await cargarNumeros();
-
-    if (enlaceNotificacion) {
-      reservar.textContent = "Notificar por WhatsApp";
-      reservar.disabled = false;
+        mensaje.textContent = "¡Reserva realizada correctamente!";
+    
+        const numerosComprados = [...seleccionados];
+    
+        seleccionados = [];
+    
+        await cargarNumeros();
+    
+        enlaceNotificacion = resultado.admin_whatsapp_url;
+    
+        if (enlaceNotificacion) {
+          reservar.hidden = false;
+          reservar.textContent = "Notificar por WhatsApp";
+          reservar.disabled = false;
     } else {
       reservar.textContent = "Confirmar reserva";
       reservar.disabled = false;
