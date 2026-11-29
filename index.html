@@ -2031,23 +2031,20 @@ reservar.onclick = async () => {
 
     reservaCreadaEnSesion = true;
 
+    mensaje.replaceChildren();
+
     enlaceNotificacion = resultado.admin_whatsapp_url;
-    
-    // PRIMERO: MOSTRAR EL MENSAJE DEVUELTO POR EL SISTEMA
-    reservar.hidden = true;
-    mensaje.textContent = resultado.message || "";
-    
+    reservar.hidden = false;
+
     const numerosComprados = [...seleccionados];
-    
+
     seleccionados = [];
-    
+
     await cargarNumeros();
-    
-    // DESPUÉS: MOSTRAR EL BOTÓN DE NOTIFICACIÓN
+
     if (enlaceNotificacion) {
       reservar.textContent = "Notificar por WhatsApp";
       reservar.disabled = false;
-      reservar.hidden = false;
     } else {
       reservar.textContent = "Confirmar reserva";
       reservar.disabled = false;
