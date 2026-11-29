@@ -735,8 +735,11 @@ async function comprobarReservaPendiente() {
       ? resultado.message
       : "";
 
-    document.getElementById("nombre").hidden = resultado.pending;
-    document.getElementById("telefono").hidden = resultado.pending;
+    const ocultarDatos =
+      reservaCreadaEnSesion || resultado.pending;
+
+    document.getElementById("nombre").hidden = ocultarDatos;
+    document.getElementById("telefono").hidden = ocultarDatos;
 
   } catch(error) {
     console.error(error);
@@ -1698,6 +1701,12 @@ async function abrirRifa(id) {
   if (!Number.isSafeInteger(nuevoId) || nuevoId < 1) return;
 
   raffleId = nuevoId;
+
+  // REINICIAR ESTADO DE LA SESIÓN ANTERIOR
+  reservaCreadaEnSesion = false;
+  numerosReservaSesion = [];
+  enlaceNotificacion = null;
+  notificacionEnviada = false;
 
   cargaNumerosId++;
   seleccionados = [];
