@@ -2034,20 +2034,30 @@ reservar.onclick = async () => {
     mensaje.replaceChildren();
 
     enlaceNotificacion = resultado.admin_whatsapp_url;
-    reservar.hidden = false;
 
     const numerosComprados = [...seleccionados];
-
+    
     seleccionados = [];
-
+    
     await cargarNumeros();
-
+    
     if (enlaceNotificacion) {
+      mensaje.textContent = resultado.message;
+    
+      // Esperar a que el navegador actualice la pantalla
+      await new Promise(resolve => requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+      }));
+    
+      reservar.hidden = false;
       reservar.textContent = "Notificar por WhatsApp";
       reservar.disabled = false;
+    
     } else {
+      reservar.hidden = false;
       reservar.textContent = "Confirmar reserva";
       reservar.disabled = false;
+    
       mensaje.appendChild(
         document.createTextNode(
           " No se pudo generar el enlace de WhatsApp."
