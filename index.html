@@ -208,6 +208,28 @@ button.numero.reservado {
   cursor: default;
 }
 
+/* STROBE: SOLO RESERVAS DE LA SESIÓN ACTUAL */
+
+@keyframes strobeReservado {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow:
+      0 0 8px rgba(255,40,55,.65),
+      inset 0 0 7px rgba(255,255,255,.2);
+  }
+
+  50% {
+    filter: brightness(2.5);
+    box-shadow:
+      0 0 22px red,
+      0 0 35px #ff7777;
+  }
+}
+
+button.numero.reservado.strobe-sesion {
+  animation: strobeReservado .15s steps(2,end) infinite;
+}
+
 /* VENDIDOS */
 
 button.numero.vendido {
@@ -598,6 +620,7 @@ let seleccionados = [];
 let numeros = [];
 let imagenPuzzle = "";
 let raffleId = null;
+let numerosReservaSesion = [];
 
 /* IDENTIFICADOR PARA EVITAR CARGAS ANTIGUAS */
 
@@ -1846,6 +1869,10 @@ function dibujarTablero() {
     if (status === "reserved") {
       b.classList.add("reservado");
       b.disabled = true;
+    
+      if (numerosReservaSesion.includes(n)) {
+        b.classList.add("strobe-sesion");
+      }
     }
 
     if (status === "sold") {
@@ -1950,8 +1977,15 @@ reservar.onclick = async () => {
     celebracionActiva = false;
     danzaActiva = false;
     notificacionEnviada = true;
-
+  
     grid.classList.remove("celebracion");
+  
+    // DETENER STROBE DE ESTA SESIÓN
+    numerosReservaSesion = [];
+  
+    grid.querySelectorAll(".strobe-sesion").forEach(boton => {
+      boton.classList.remove("strobe-sesion");
+    });
   
     enlaceNotificacion = null;
     reservar.hidden = true;
@@ -2038,8 +2072,11 @@ reservar.onclick = async () => {
 
     const numerosComprados = [...seleccionados];
 
+    // Identificar exclusivamente las casillas reservadas en esta sesión
+    numerosReservaSesion = [...numerosComprados];
+    
     seleccionados = [];
-
+    
     await cargarNumeros();
 
     if (enlaceNotificacion) {
