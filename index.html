@@ -2033,7 +2033,7 @@ reservar.onclick = async () => {
 
     enlaceNotificacion = resultado.admin_whatsapp_url;
     
-    // MOSTRAR EL MENSAJE DE CONFIRMACIÓN
+    // PRIMERO: MOSTRAR EL MENSAJE DEVUELTO POR EL SISTEMA
     reservar.hidden = true;
     mensaje.textContent = resultado.message || "";
     
@@ -2041,13 +2041,13 @@ reservar.onclick = async () => {
     
     seleccionados = [];
     
-    // INICIAR DEMORA DE 3 SEGUNDOS
+    await cargarNumeros();
+    
+    // DESPUÉS: MOSTRAR EL BOTÓN DE NOTIFICACIÓN
     if (enlaceNotificacion) {
-      setTimeout(() => {
-        reservar.textContent = "Notificar por WhatsApp";
-        reservar.disabled = false;
-        reservar.hidden = false;
-      }, 3000);
+      reservar.textContent = "Notificar por WhatsApp";
+      reservar.disabled = false;
+      reservar.hidden = false;
     } else {
       reservar.textContent = "Confirmar reserva";
       reservar.disabled = false;
@@ -2057,8 +2057,6 @@ reservar.onclick = async () => {
         )
       );
     }
-    
-    await cargarNumeros();
 
   } catch(error) {
 
