@@ -1701,6 +1701,8 @@ async function abrirRifa(id) {
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
+  document.getElementById("nombre").hidden = false;
+  document.getElementById("telefono").hidden = false;
   reservar.hidden = true;
 actualizarBotonReserva();
 
@@ -1756,6 +1758,9 @@ async function cargarRifa() {
 }
 
 document.getElementById("volver").onclick = () => {
+  document.getElementById("nombre").hidden = false;
+  document.getElementById("telefono").hidden = false;
+  
   enlaceNotificacion = null;
   // DETENER STROBE AL SALIR DE LA RIFA
   numerosReservaSesion = [];
@@ -2073,6 +2078,9 @@ reservar.onclick = async () => {
     }
 
     reservaCreadaEnSesion = true;
+
+    document.getElementById("nombre").hidden = true;
+    document.getElementById("telefono").hidden = true;
 
     mensaje.replaceChildren();
 
