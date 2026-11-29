@@ -1675,8 +1675,6 @@ async function abrirRifa(id) {
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
-  document.getElementById("nombre").hidden = false;
-  document.getElementById("telefono").hidden = false;
   reservar.hidden = true;
 actualizarBotonReserva();
 
@@ -2031,35 +2029,25 @@ reservar.onclick = async () => {
       );
     }
 
-    
     reservaCreadaEnSesion = true;
+
+    mensaje.replaceChildren();
+
+    enlaceNotificacion = resultado.admin_whatsapp_url;
+    reservar.hidden = false;
 
     const numerosComprados = [...seleccionados];
 
     seleccionados = [];
 
-    // Ocultar los campos de nombre y teléfono
-    document.getElementById("nombre").hidden = true;
-    document.getElementById("telefono").hidden = true;
-
-    // Mostrar confirmación
-    mensaje.textContent = "¡Reserva confirmada correctamente!";
-
-    // Preparar el botón de WhatsApp
-    enlaceNotificacion = resultado.admin_whatsapp_url;
-    reservar.hidden = true;
-
     await cargarNumeros();
 
-    // Mostrar WhatsApp después de la confirmación
     if (enlaceNotificacion) {
       reservar.textContent = "Notificar por WhatsApp";
       reservar.disabled = false;
-      reservar.hidden = false;
     } else {
       reservar.textContent = "Confirmar reserva";
       reservar.disabled = false;
-
       mensaje.appendChild(
         document.createTextNode(
           " No se pudo generar el enlace de WhatsApp."
