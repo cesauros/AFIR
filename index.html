@@ -774,7 +774,7 @@ function moverPez() {
     // CELEBRACIÓN
     if (celebracionActiva) {
 
-      const angulo = ahora * 0.0015;
+      const angulo = ahora * 0.005;
       const radio = 50 + 30 * Math.sin(ahora * 0.00045);
       
       destello.style.left =
@@ -939,7 +939,7 @@ function moverDestelloRapido() {
 
     if (celebracionActiva) {
 
-      const angulo = ahora * 0.0015 + 2.094;
+      const angulo = ahora * 0.005 + 2.094;
       const radio = 50 + 30 * Math.sin(ahora * 0.00053);
       
       rapidoX = 50 + Math.cos(angulo) * radio;
@@ -1174,7 +1174,7 @@ function moverTercero() {
     
           const suavizado = t * t * (3 - 2 * t);
     
-          const angulo = ahora * 0.0015 + 4.188;
+          const angulo = ahora * 0.005 + 4.188;
     
           const radio = 50 + 30 * Math.sin(ahora * 0.00061);
 
