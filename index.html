@@ -1719,6 +1719,9 @@ async function abrirRifa(id) {
   enlaceNotificacion = null;
   notificacionEnviada = false;
 
+  reservar.disabled = false;
+  reservar.textContent = "Confirmar reserva";
+
   cargaNumerosId++;
   seleccionados = [];
   numeros = [];
