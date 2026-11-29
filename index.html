@@ -611,11 +611,11 @@ input,
   autocomplete="tel"
 >
 
+  <p id="mensaje"></p>
+  
   <button id="reservar" hidden>
     confirmar reserva
   </button>
-
-  <p id="mensaje"></p>
 
 </section>
 
@@ -2105,9 +2105,17 @@ reservar.onclick = async () => {
     document.getElementById("nombre").hidden = true;
     document.getElementById("telefono").hidden = true;
 
-    mensaje.replaceChildren();
-
     enlaceNotificacion = resultado.admin_whatsapp_url;
+
+    // MOSTRAR EL MENSAJE COMPLETO QUE SE ENVIARÁ POR WHATSAPP
+    
+    if (enlaceNotificacion) {
+      const urlWhatsApp = new URL(enlaceNotificacion);
+      const mensajeWhatsApp = urlWhatsApp.searchParams.get("text");
+    
+      mensaje.textContent = mensajeWhatsApp || "";
+    }
+    
     reservar.hidden = false;
 
     const numerosComprados = [...seleccionados];
