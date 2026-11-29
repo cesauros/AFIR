@@ -2091,6 +2091,10 @@ reservar.onclick = async () => {
     if (!respuesta.ok) {
       if (respuesta.status === 409 && resultado.message) {
         mensaje.textContent = resultado.message;
+    
+        reservar.disabled = false;
+        reservar.textContent = "Confirmar reserva";
+    
         await comprobarReservaPendiente();
         return;
       }
