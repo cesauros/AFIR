@@ -504,12 +504,19 @@ input,
   display: flex;
   gap: 15px;
   overflow-x: auto;
-  padding: 15px 5px 25px;
+  overflow-y: hidden;
+  padding: 25px calc((100% - 65%) / 2) 30px;
   scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.galeria-rifas::-webkit-scrollbar {
+  display: none;
 }
 
 .tarjeta-rifa {
-  flex: 0 0 82%;
+  flex: 0 0 65%;
   max-width: 340px;
   background: #111c2b;
   border: 1px solid #a88745;
@@ -541,6 +548,15 @@ input,
 @media(max-width:450px) {
   body { padding: 12px; }
   .grid { gap: 3px; padding: 5px; }
+
+  .tarjeta-rifa {
+    flex: 0 0 75%;
+  }
+
+  .galeria-rifas {
+    padding-left: 12.5%;
+    padding-right: 12.5%;
+  }
 }
 
 .tarjeta-rifa {
