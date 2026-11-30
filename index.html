@@ -592,6 +592,37 @@ input,
     0 0 50px rgba(255,190,70,.35),
     inset 0 0 8px rgba(255,255,255,.25);
 }
+
+/* COMPORTAMIENTO INDEPENDIENTE PARA CELULARES */
+
+@media (hover: none) {
+
+  .galeria-rifas .tarjeta-rifa {
+    filter: brightness(0.72);
+    transform: none;
+
+    transition:
+      filter .35s ease,
+      transform .35s ease,
+      box-shadow .35s ease,
+      border-color .35s ease;
+  }
+
+  .galeria-rifas .tarjeta-rifa.rifa-central {
+    filter: brightness(1);
+
+    transform: translateY(-8px) scale(1.04);
+
+    border-color: #ffe5a0;
+
+    box-shadow:
+      0 0 8px rgba(255,211,119,.7),
+      0 0 30px rgba(255,190,70,.7),
+      0 0 50px rgba(255,190,70,.35),
+      inset 0 0 8px rgba(255,255,255,.25);
+  }
+
+}
   
 </style>
   
@@ -1770,6 +1801,79 @@ function activarMovimientoPorCursor() {
   });
 
 }
+
+// RESALTAR LA PORTADA CENTRAL EN CELULARES
+
+function activarResaltadoMovil() {
+
+  if (!window.matchMedia("(hover: none)").matches) return;
+
+  const galeria = document.getElementById("galeriaRifas");
+
+  let pendiente = false;
+
+  function actualizarPortadaCentral() {
+
+    const tarjetas = [
+      ...galeria.querySelectorAll(".tarjeta-rifa")
+    ];
+
+    if (!tarjetas.length) return;
+
+    const centroGaleria =
+      galeria.getBoundingClientRect().left +
+      galeria.getBoundingClientRect().width / 2;
+
+    let tarjetaCentral = null;
+    let distanciaMinima = Infinity;
+
+    tarjetas.forEach(tarjeta => {
+
+      const rect = tarjeta.getBoundingClientRect();
+
+      const centroTarjeta =
+        rect.left + rect.width / 2;
+
+      const distancia = Math.abs(
+        centroGaleria - centroTarjeta
+      );
+
+      if (distancia < distanciaMinima) {
+        distanciaMinima = distancia;
+        tarjetaCentral = tarjeta;
+      }
+
+    });
+
+    tarjetas.forEach(tarjeta => {
+      tarjeta.classList.toggle(
+        "rifa-central",
+        tarjeta === tarjetaCentral
+      );
+    });
+
+  }
+
+  galeria.addEventListener("scroll", () => {
+
+    if (pendiente) return;
+
+    pendiente = true;
+
+    requestAnimationFrame(() => {
+
+      actualizarPortadaCentral();
+      pendiente = false;
+
+    });
+
+  }, { passive: true });
+
+  window.addEventListener("resize", actualizarPortadaCentral);
+
+  actualizarPortadaCentral();
+
+}
   
 // CARGAR TODAS LAS RIFAS ACTIVAS
 
@@ -2338,6 +2442,7 @@ setInterval(crearParticula, 65);
 // INICIO
 
 activarMovimientoPorCursor();
+activarResaltadoMovil();
 cargarRifas();
 
 setInterval(() => {
