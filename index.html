@@ -1699,15 +1699,14 @@ function activarMovimientoPorCursor() {
       return;
     }
 
+    const galeriaRect = galeria.getBoundingClientRect();
+
     const centroGaleria =
-      galeria.getBoundingClientRect().left +
-      galeria.clientWidth / 2;
+      galeriaRect.left + galeriaRect.width / 2;
 
     const rect = tarjetaBajoCursor.getBoundingClientRect();
 
     const centroTarjeta = rect.left + rect.width / 2;
-
-    // NO MOVER SI YA ESTÁ CENTRADA
 
     if (Math.abs(centroTarjeta - centroGaleria) < 20) {
       clearTimeout(temporizador);
@@ -1721,23 +1720,31 @@ function activarMovimientoPorCursor() {
 
     ultimaTarjeta = tarjetaBajoCursor;
 
-    // PEQUEÑA PAUSA ANTES DEL MOVIMIENTO
-
     temporizador = setTimeout(() => {
+
+      const galeriaActual = galeria.getBoundingClientRect();
+      const tarjetaActual = tarjetaBajoCursor.getBoundingClientRect();
+
+      const diferencia =
+        tarjetaActual.left + tarjetaActual.width / 2 -
+        (galeriaActual.left + galeriaActual.width / 2);
+
+      if (Math.abs(diferencia) < 20) {
+        ultimaTarjeta = null;
+        return;
+      }
 
       desplazando = true;
 
-      galeria.scrollTo({
-        left:
-          tarjetaBajoCursor.offsetLeft -
-          (galeria.clientWidth - tarjetaBajoCursor.offsetWidth) / 2,
+      galeria.scrollBy({
+        left: diferencia,
         behavior: "smooth"
       });
 
       setTimeout(() => {
         desplazando = false;
         ultimaTarjeta = null;
-      }, 850);
+      }, 1000);
 
     }, 350);
 
