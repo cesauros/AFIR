@@ -1658,6 +1658,68 @@ function crearHalftone(src) {
   });
 }
 
+// DESPLAZAMIENTO AUTOMÁTICO DE LA GALERÍA CON EL CURSOR
+
+function activarMovimientoPorCursor() {
+
+  const galeria = document.getElementById("galeriaRifas");
+
+  if (window.matchMedia("(hover: none)").matches) return;
+
+  galeria.addEventListener("mousemove", (e) => {
+
+    const tarjetas = [...galeria.querySelectorAll(".tarjeta-rifa")];
+
+    if (!tarjetas.length) return;
+
+    const centroGaleria =
+      galeria.getBoundingClientRect().left +
+      galeria.getBoundingClientRect().width / 2;
+
+    const tarjetaCentral = tarjetas.reduce((anterior, actual) => {
+
+      const distanciaAnterior = Math.abs(
+        anterior.getBoundingClientRect().left +
+        anterior.getBoundingClientRect().width / 2 -
+        centroGaleria
+      );
+
+      const distanciaActual = Math.abs(
+        actual.getBoundingClientRect().left +
+        actual.getBoundingClientRect().width / 2 -
+        centroGaleria
+      );
+
+      return distanciaActual < distanciaAnterior ? actual : anterior;
+
+    });
+
+    const tarjetaBajoCursor = tarjetas.find(tarjeta => {
+
+      const rect = tarjeta.getBoundingClientRect();
+
+      return (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      );
+
+    });
+
+    if (!tarjetaBajoCursor || tarjetaBajoCursor === tarjetaCentral) return;
+
+    galeria.scrollTo({
+      left:
+        tarjetaBajoCursor.offsetLeft -
+        (galeria.clientWidth - tarjetaBajoCursor.offsetWidth) / 2,
+      behavior: "smooth"
+    });
+
+  });
+
+}
+
 // CARGAR TODAS LAS RIFAS ACTIVAS
 
 async function cargarRifas() {
@@ -2224,6 +2286,7 @@ setInterval(crearParticula, 65);
 
 // INICIO
 
+activarMovimientoPorCursor();
 cargarRifas();
 
 setInterval(() => {
