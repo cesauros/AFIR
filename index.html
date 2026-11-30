@@ -1658,7 +1658,7 @@ function crearHalftone(src) {
   });
 }
 
-// DESPLAZAMIENTO AUTOMÁTICO DE LA GALERÍA CON EL CURSOR
+// DESPLAZAMIENTO CONTROLADO DE LA GALERÍA CON EL CURSOR
 
 function activarMovimientoPorCursor() {
 
@@ -1666,33 +1666,19 @@ function activarMovimientoPorCursor() {
 
   if (window.matchMedia("(hover: none)").matches) return;
 
+  let temporizador = null;
+  let desplazando = false;
+  let ultimaTarjeta = null;
+
   galeria.addEventListener("mousemove", (e) => {
 
-    const tarjetas = [...galeria.querySelectorAll(".tarjeta-rifa")];
+    if (desplazando) return;
+
+    const tarjetas = [
+      ...galeria.querySelectorAll(".tarjeta-rifa")
+    ];
 
     if (!tarjetas.length) return;
-
-    const centroGaleria =
-      galeria.getBoundingClientRect().left +
-      galeria.getBoundingClientRect().width / 2;
-
-    const tarjetaCentral = tarjetas.reduce((anterior, actual) => {
-
-      const distanciaAnterior = Math.abs(
-        anterior.getBoundingClientRect().left +
-        anterior.getBoundingClientRect().width / 2 -
-        centroGaleria
-      );
-
-      const distanciaActual = Math.abs(
-        actual.getBoundingClientRect().left +
-        actual.getBoundingClientRect().width / 2 -
-        centroGaleria
-      );
-
-      return distanciaActual < distanciaAnterior ? actual : anterior;
-
-    });
 
     const tarjetaBajoCursor = tarjetas.find(tarjeta => {
 
@@ -1707,19 +1693,63 @@ function activarMovimientoPorCursor() {
 
     });
 
-    if (!tarjetaBajoCursor || tarjetaBajoCursor === tarjetaCentral) return;
+    if (!tarjetaBajoCursor) {
+      clearTimeout(temporizador);
+      ultimaTarjeta = null;
+      return;
+    }
 
-    galeria.scrollTo({
-      left:
-        tarjetaBajoCursor.offsetLeft -
-        (galeria.clientWidth - tarjetaBajoCursor.offsetWidth) / 2,
-      behavior: "smooth"
-    });
+    const centroGaleria =
+      galeria.getBoundingClientRect().left +
+      galeria.clientWidth / 2;
+
+    const rect = tarjetaBajoCursor.getBoundingClientRect();
+
+    const centroTarjeta = rect.left + rect.width / 2;
+
+    // NO MOVER SI YA ESTÁ CENTRADA
+
+    if (Math.abs(centroTarjeta - centroGaleria) < 20) {
+      clearTimeout(temporizador);
+      ultimaTarjeta = null;
+      return;
+    }
+
+    if (ultimaTarjeta === tarjetaBajoCursor) return;
+
+    clearTimeout(temporizador);
+
+    ultimaTarjeta = tarjetaBajoCursor;
+
+    // PEQUEÑA PAUSA ANTES DEL MOVIMIENTO
+
+    temporizador = setTimeout(() => {
+
+      desplazando = true;
+
+      galeria.scrollTo({
+        left:
+          tarjetaBajoCursor.offsetLeft -
+          (galeria.clientWidth - tarjetaBajoCursor.offsetWidth) / 2,
+        behavior: "smooth"
+      });
+
+      setTimeout(() => {
+        desplazando = false;
+        ultimaTarjeta = null;
+      }, 850);
+
+    }, 350);
 
   });
 
-}
+  galeria.addEventListener("mouseleave", () => {
+    clearTimeout(temporizador);
+    ultimaTarjeta = null;
+  });
 
+}
+  
 // CARGAR TODAS LAS RIFAS ACTIVAS
 
 async function cargarRifas() {
