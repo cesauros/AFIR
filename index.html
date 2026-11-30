@@ -192,36 +192,6 @@ button.numero.seleccionado {
     inset 0 0 8px rgba(255,255,255,.6);
 }
 
-/* PULSACIÓN DE LUZ DORADA */
-
-button.numero.seleccionado {
-  animation: pulsoDorado 1.6s ease-in-out infinite;
-}
-
-@keyframes pulsoDorado {
-
-  0%, 100% {
-    filter: brightness(1);
-
-    box-shadow:
-      0 0 8px #e8bd58,
-      0 0 20px rgba(255,193,65,.65),
-      inset 0 0 8px rgba(255,255,255,.6);
-  }
-
-  50% {
-    filter: brightness(1.65);
-
-    box-shadow:
-      0 0 15px #fff0b3,
-      0 0 30px rgba(255,215,100,1),
-      0 0 50px rgba(255,190,50,.9),
-      0 0 70px rgba(255,190,50,.5),
-      inset 0 0 15px white;
-  }
-
-}
-
 /* RESERVADOS */
 
 button.numero.reservado {
@@ -652,10 +622,6 @@ input,
       inset 0 0 8px rgba(255,255,255,.25);
   }
 
-}
-
-button.numero.seleccionado {
-  animation: pulsoDorado 0.6s linear infinite !important;
 }
   
 </style>
