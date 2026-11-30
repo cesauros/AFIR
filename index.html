@@ -566,6 +566,20 @@ input,
     border-color .3s ease;
 }
 
+/* ATENUAR PORTADAS NO SELECCIONADAS */
+
+.galeria-rifas:hover .tarjeta-rifa {
+  filter: brightness(0.72);
+  transition:
+    filter 0.35s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.galeria-rifas .tarjeta-rifa:hover {
+  filter: brightness(1);
+}
+
 .tarjeta-rifa:hover,
 .tarjeta-rifa:active {
   transform: translateY(-8px) scale(1.04);
