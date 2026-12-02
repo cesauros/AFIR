@@ -1138,7 +1138,7 @@ function moverDestelloRapido() {
   requestAnimationFrame(moverDestelloRapido);
 }
   
-moverDestelloRapido();
+// moverDestelloRapido();
 
 
 // =================================
@@ -1353,7 +1353,7 @@ function moverTercero() {
 }
 
 entrarTercero();
-requestAnimationFrame(moverTercero);
+// requestAnimationFrame(moverTercero);
 
 // =================================
 // SISTEMA DE COLISIONES ENTRE DESTELLOS
@@ -1405,9 +1405,6 @@ function cambiarDireccionPorColision(destello, x, y) {
 }
 
 function detectarColisiones() {
-
-function detectarColisiones() {
-  return;
 
   if (
     !tablero.classList.contains("oculto") &&
@@ -1568,7 +1565,7 @@ function detectarColisiones() {
 // requestAnimationFrame(detectarColisiones);
   
 nuevoDestino();
-moverPez();
+// moverPez();
   
 const mensaje = document.getElementById("mensaje");
 const reservar = document.getElementById("reservar");
@@ -2440,7 +2437,7 @@ function crearParticula() {
   }, { once: true });
 }
 
-setInterval(crearParticula, 65);
+// setInterval(crearParticula, 65);
 
 // INICIO
 
