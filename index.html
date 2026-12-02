@@ -1138,7 +1138,7 @@ function moverDestelloRapido() {
   requestAnimationFrame(moverDestelloRapido);
 }
   
-// moverDestelloRapido();
+moverDestelloRapido();
 
 
 // =================================
@@ -1353,7 +1353,7 @@ function moverTercero() {
 }
 
 entrarTercero();
-// requestAnimationFrame(moverTercero);
+requestAnimationFrame(moverTercero);
 
 // =================================
 // SISTEMA DE COLISIONES ENTRE DESTELLOS
@@ -1562,10 +1562,10 @@ function detectarColisiones() {
   requestAnimationFrame(detectarColisiones);
 }
 
-// requestAnimationFrame(detectarColisiones);
+requestAnimationFrame(detectarColisiones);
   
 nuevoDestino();
-// moverPez();
+moverPez();
   
 const mensaje = document.getElementById("mensaje");
 const reservar = document.getElementById("reservar");
@@ -2169,7 +2169,7 @@ function dibujarTablero() {
       }
       
       // ACTIVAR RESPLANDOR DORADO
-      //grid.classList.toggle("celebracion", seleccionados.length > 0);
+      grid.classList.toggle("celebracion", seleccionados.length > 0);
 
       // TRANSICIÓN DE LOS DESTELLOS 1 Y 2
 
@@ -2184,11 +2184,11 @@ function dibujarTablero() {
 
       danzaActiva = seleccionados.length > 0;
 
-      b.classList.toggle("seleccionado", seleccionados.includes(n));
-
-      const botonRipple = b;
+      dibujarTablero();
+      const botonRipple = [...grid.querySelectorAll("button.numero")]
+      .find(b => b.textContent === n);
       
-      // crearRipple(botonRipple);
+      crearRipple(botonRipple);
       dirigirTerceroA(botonRipple);
     };
 
@@ -2395,7 +2395,7 @@ document.getElementById("telefono").addEventListener(
   comprobarReservaPendiente
 );
 
-// setInterval(comprobarReservaPendiente, 10000);
+setInterval(comprobarReservaPendiente, 10000);
 
 function crearParticula() {
 
@@ -2437,7 +2437,7 @@ function crearParticula() {
   }, { once: true });
 }
 
-// setInterval(crearParticula, 65);
+setInterval(crearParticula, 65);
 
 // INICIO
 
@@ -2445,13 +2445,13 @@ activarMovimientoPorCursor();
 activarResaltadoMovil();
 cargarRifas();
 
-// setInterval(() => {
+setInterval(() => {
 
-//   if (!tablero.classList.contains("oculto") && raffleId) {
-//     cargarNumeros();
-//   }
+  if (!tablero.classList.contains("oculto") && raffleId) {
+    cargarNumeros();
+  }
 
-// }, 20000);
+}, 20000);
 
 </script>
 
