@@ -2184,9 +2184,9 @@ function dibujarTablero() {
 
       danzaActiva = seleccionados.length > 0;
 
-      dibujarTablero();
-      const botonRipple = [...grid.querySelectorAll("button.numero")]
-      .find(b => b.textContent === n);
+      b.classList.toggle("seleccionado", seleccionados.includes(n));
+
+      const botonRipple = b;
       
       crearRipple(botonRipple);
       dirigirTerceroA(botonRipple);
