@@ -2453,66 +2453,6 @@ setInterval(() => {
 
 }, 20000);
 
-// ============================================
-// SUSPENSIÓN GENERAL DE TODAS LAS ANIMACIONES
-// ============================================
-
-// 1. Desactivar TODAS las animaciones y transiciones CSS.
-
-const detenerAnimacionesCSS = document.createElement("style");
-
-detenerAnimacionesCSS.textContent = `
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-`;
-
-document.head.appendChild(detenerAnimacionesCSS);
-
-
-// 2. Detener los bucles de movimiento JavaScript.
-// Los callbacks que ya estaban programados podrán
-// ejecutarse una última vez, pero no podrán repetirse.
-
-window.requestAnimationFrame = function() {
-  return 0;
-};
-
-
-// 3. Desactivar definitivamente la creación de partículas.
-
-crearParticula = function() {};
-
-
-// 4. Desactivar la generación de ondas ripple.
-
-crearRipple = function() {};
-
-
-// 5. Eliminar partículas y ondas que ya existan.
-
-grid.querySelectorAll(
-  ".particula, .ripple-wave"
-).forEach(elemento => elemento.remove());
-
-
-// 6. Limpiar estados de celebración y parpadeo.
-
-grid.classList.remove("celebracion");
-
-grid.querySelectorAll(".strobe-sesion").forEach(boton => {
-  boton.classList.remove("strobe-sesion");
-});
-
-celebracionActiva = false;
-danzaActiva = false;
-
-console.log("TODAS LAS ANIMACIONES HAN SIDO SUSPENDIDAS");
-
 </script>
 
 </body>
