@@ -1937,7 +1937,10 @@ async function cargarRifas() {
 
       if (rifa.draw_date) {
         const fecha = document.createElement("p");
-        fecha.textContent = "Sorteo: " + rifa.draw_date;
+      
+        fecha.textContent =
+          "Sorteo: " + String(rifa.draw_date).split(" ")[0];
+      
         info.appendChild(fecha);
       }
 
