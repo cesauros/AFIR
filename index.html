@@ -2467,6 +2467,33 @@ setInterval(() => {
 
 }, 20000);
 
+/* TIEMPO RESTANTE DEL SORTEO */
+
+async function cargarTiempoRestante() {
+  const elemento = document.getElementById("tiempoRestante");
+
+  if (!elemento) return;
+
+  try {
+    const response = await fetch("/api/countdown");
+
+    if (!response.ok) {
+      throw new Error("No se pudo consultar el contador.");
+    }
+
+    const data = await response.json();
+
+    elemento.textContent = data.countdown;
+
+  } catch (error) {
+    console.error("Error al cargar el contador:", error);
+
+    elemento.textContent = "Tiempo restante no disponible";
+  }
+}
+
+cargarTiempoRestante();
+  
 </script>
 
 </body>
