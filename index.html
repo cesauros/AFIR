@@ -1939,7 +1939,7 @@ async function cargarRifas() {
         const fecha = document.createElement("p");
       
         fecha.textContent =
-          "Sorteo: " + String(rifa.draw_date).split(" ")[0];
+          "Sorteo: " + String(rifa.draw_date).slice(0, 10);
       
         info.appendChild(fecha);
       }
