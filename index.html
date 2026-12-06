@@ -545,6 +545,19 @@ input,
   color: #b8c5d6;
 }
 
+/* CONTADOR INDIVIDUAL DE CADA RIFA */
+
+.contador-rifa {
+  color: #e8c778 !important;
+  font-weight: bold;
+  line-height: 1.5;
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid rgba(232,199,120,.35);
+  border-radius: 7px;
+  background: rgba(232,199,120,.06);
+}
+
 @media(max-width:450px) {
   body { padding: 12px; }
   .grid { gap: 3px; padding: 5px; }
@@ -703,6 +716,7 @@ let seleccionados = [];
 let numeros = [];
 let imagenPuzzle = "";
 let raffleId = null;
+let fechaSorteoActual = null;
 let numerosReservaSesion = [];
 
 /* IDENTIFICADOR PARA EVITAR CARGAS ANTIGUAS */
@@ -1889,6 +1903,139 @@ function activarResaltadoMovil() {
   actualizarPortadaCentral();
 
 }
+
+// ========================================
+// CONTADOR INDIVIDUAL POR RIFA
+// ========================================
+
+function calcularTiempoRestante(fecha) {
+
+  if (!fecha) {
+    return "Fecha de sorteo no disponible";
+  }
+
+  // Utilizar la fecha calendario de la rifa
+  const partes = String(fecha).slice(0, 10).split("-");
+
+  if (partes.length !== 3) {
+    return "Fecha de sorteo no disponible";
+  }
+
+  const anio = Number(partes[0]);
+  const mes = Number(partes[1]) - 1;
+  const dia = Number(partes[2]);
+
+  const objetivo = new Date(anio, mes, dia);
+
+  if (
+    isNaN(objetivo.getTime()) ||
+    objetivo.getFullYear() !== anio ||
+    objetivo.getMonth() !== mes ||
+    objetivo.getDate() !== dia
+  ) {
+    return "Fecha de sorteo no disponible";
+  }
+
+  const ahora = new Date();
+
+  const hoy = new Date(
+    ahora.getFullYear(),
+    ahora.getMonth(),
+    ahora.getDate()
+  );
+
+  if (objetivo <= hoy) {
+    return objetivo.getTime() === hoy.getTime()
+      ? "¡El sorteo es hoy!"
+      : "Fecha de sorteo alcanzada";
+  }
+
+  // Calcular meses calendario completos
+  let cursor = new Date(hoy);
+  let meses = 0;
+
+  while (true) {
+
+    const siguiente = new Date(cursor);
+    siguiente.setDate(1);
+    siguiente.setMonth(siguiente.getMonth() + 1);
+
+    const ultimoDia = new Date(
+      siguiente.getFullYear(),
+      siguiente.getMonth() + 1,
+      0
+    ).getDate();
+
+    siguiente.setDate(
+      Math.min(cursor.getDate(), ultimoDia)
+    );
+
+    if (siguiente > objetivo) break;
+
+    cursor = siguiente;
+    meses++;
+  }
+
+  // Calcular semanas y días restantes
+  const milisegundosDia = 86400000;
+
+  const diasRestantes = Math.round(
+    (objetivo - cursor) / milisegundosDia
+  );
+
+  const semanas = Math.floor(diasRestantes / 7);
+  const dias = diasRestantes % 7;
+
+  const partesTiempo = [];
+
+  if (meses > 0) {
+    partesTiempo.push(
+      meses + (meses === 1 ? " mes" : " meses")
+    );
+  }
+
+  if (semanas > 0) {
+    partesTiempo.push(
+      semanas + (semanas === 1 ? " semana" : " semanas")
+    );
+  }
+
+  if (dias > 0) {
+    partesTiempo.push(
+      dias + (dias === 1 ? " día" : " días")
+    );
+  }
+
+  if (partesTiempo.length === 0) {
+    return "¡El sorteo es mañana!";
+  }
+
+  return partesTiempo.join(", ");
+}
+
+// ACTUALIZAR CONTADORES DE LAS PORTADAS
+
+function actualizarContadoresRifas() {
+
+  document.querySelectorAll(".contador-rifa").forEach(elemento => {
+
+    elemento.textContent =
+      "Tiempo restante: " +
+      calcularTiempoRestante(elemento.dataset.fecha);
+
+  });
+
+  // ACTUALIZAR CONTADOR DEL TABLERO
+  const contadorTablero = document.getElementById("tiempoRestante");
+
+  if (contadorTablero && !tablero.classList.contains("oculto")) {
+
+    contadorTablero.textContent =
+      "Tiempo restante: " +
+      calcularTiempoRestante(fechaSorteoActual);
+
+  }
+}
   
 // CARGAR TODAS LAS RIFAS ACTIVAS
 
@@ -1934,16 +2081,31 @@ async function cargarRifas() {
           "Valor Puesto: " + rifa.ticket_price;
         info.appendChild(precio);
       }
-
+      
       if (rifa.draw_date) {
+      
         const fecha = document.createElement("p");
       
         fecha.textContent =
           "Sorteo: " + String(rifa.draw_date).slice(0, 10);
       
         info.appendChild(fecha);
+      
       }
-
+      
+      // CONTADOR PROPIO DE ESTA RIFA
+      
+      const contador = document.createElement("p");
+      
+      contador.className = "contador-rifa";
+      
+      contador.dataset.fecha = rifa.draw_date || "";
+      
+      contador.textContent =
+        "Tiempo restante: " +
+        calcularTiempoRestante(rifa.draw_date);
+      
+      info.appendChild(contador);
       tarjeta.appendChild(img);
       tarjeta.appendChild(info);
       tarjeta.onclick = () => abrirRifa(rifa.id);
@@ -2028,9 +2190,19 @@ async function cargarRifa() {
     throw new Error("No se pudo cargar la rifa.");
   }
 
+  
   const rifa = await respuesta.json();
-
+  
+  // GUARDAR LA FECHA DE SORTEO DE ESTA RIFA
+  
+  fechaSorteoActual = rifa.draw_date || null;
+  
+  // ACTUALIZAR EL CONTADOR DEL TABLERO
+  
+  actualizarContadoresRifas();
+  
   const imagenOriginal = normalizarImagen(rifa.puzzle_image);
+
   imagenPuzzle = await crearHalftone(imagenOriginal);
 }
 
@@ -2471,36 +2643,14 @@ setInterval(() => {
 
 }, 20000);
 
-/* TIEMPO RESTANTE DEL SORTEO */
+/* ACTUALIZACIÓN AUTOMÁTICA DE TODOS LOS CONTADORES */
 
-async function cargarTiempoRestante() {
-  const elemento = document.getElementById("tiempoRestante");
+// Actualizar inmediatamente
+actualizarContadoresRifas();
 
-  if (!elemento) return;
+// Actualizar cada minuto
+setInterval(actualizarContadoresRifas, 86400000);
 
-  try {
-    const response = await fetch(
-      "https://blue-poetry-7c73.cesauro.workers.dev/api/countdown"
-    );
-
-    if (!response.ok) {
-      throw new Error("No se pudo consultar el contador.");
-    }
-
-    const data = await response.json();
-
-    elemento.textContent = data.countdown;
-
-  } catch (error) {
-    console.error("Error al cargar el contador:", error);
-    elemento.textContent = "Tiempo restante no disponible";
-  }
-}
-
-cargarTiempoRestante();
-
-setInterval(cargarTiempoRestante, 86400000);
-  
 </script>
 
 </body>
