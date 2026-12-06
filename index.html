@@ -2020,7 +2020,7 @@ function actualizarContadoresRifas() {
   document.querySelectorAll(".contador-rifa").forEach(elemento => {
 
     elemento.textContent =
-      "Tiempo restante: " +
+      "Juega en " +
       calcularTiempoRestante(elemento.dataset.fecha);
 
   });
@@ -2031,7 +2031,7 @@ function actualizarContadoresRifas() {
   if (contadorTablero && !tablero.classList.contains("oculto")) {
 
     contadorTablero.textContent =
-      "Tiempo restante: " +
+      "Juega en " +
       calcularTiempoRestante(fechaSorteoActual);
 
   }
@@ -2102,7 +2102,7 @@ async function cargarRifas() {
       contador.dataset.fecha = rifa.draw_date || "";
       
       contador.textContent =
-        "Tiempo restante: " +
+        "Juega en " +
         calcularTiempoRestante(rifa.draw_date);
       
       info.appendChild(contador);
