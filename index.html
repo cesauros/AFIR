@@ -1947,7 +1947,8 @@ function calcularTiempoRestante(fecha) {
   if (objetivo <= hoy) {
     return objetivo.getTime() === hoy.getTime()
       ? "¡El sorteo es hoy!"
-      : "Fecha de sorteo alcanzada";
+      : "Sorteo realizado el " +
+        String(fecha).slice(0, 10);
   }
 
   // Calcular meses calendario completos
