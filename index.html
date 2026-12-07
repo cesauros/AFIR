@@ -2020,12 +2020,9 @@ function actualizarContadoresRifas() {
 
   document.querySelectorAll(".contador-rifa").forEach(elemento => {
 
-    const tiempo = calcularTiempoRestante(elemento.dataset.fecha);
-
     elemento.textContent =
-      tiempo.startsWith("¡") || tiempo.startsWith("Sorteo realizado")
-        ? tiempo
-        : "Juega en " + tiempo;
+      "Juega en " +
+      calcularTiempoRestante(elemento.dataset.fecha);
 
   });
 
@@ -2034,12 +2031,9 @@ function actualizarContadoresRifas() {
 
   if (contadorTablero && !tablero.classList.contains("oculto")) {
 
-    const tiempo = calcularTiempoRestante(fechaSorteoActual);
-
     contadorTablero.textContent =
-      tiempo.startsWith("¡") || tiempo.startsWith("Sorteo realizado")
-        ? tiempo
-        : "Juega en " + tiempo;
+      "Juega en " +
+      calcularTiempoRestante(fechaSorteoActual);
 
   }
 }
