@@ -2014,17 +2014,15 @@ function calcularTiempoRestante(fecha) {
   return partesTiempo.join(", ");
 }
 
+// ACTUALIZAR CONTADORES DE LAS PORTADAS
+
 function actualizarContadoresRifas() {
 
   document.querySelectorAll(".contador-rifa").forEach(elemento => {
 
-    const fecha = elemento.dataset.fecha;
-    const tiempo = calcularTiempoRestante(fecha);
-
     elemento.textContent =
-      tiempo.includes("Sorteo realizado el")
-        ? tiempo
-        : "Juega en " + tiempo;
+      "Juega en " +
+      calcularTiempoRestante(elemento.dataset.fecha);
 
   });
 
@@ -2033,12 +2031,9 @@ function actualizarContadoresRifas() {
 
   if (contadorTablero && !tablero.classList.contains("oculto")) {
 
-    const tiempo = calcularTiempoRestante(fechaSorteoActual);
-
     contadorTablero.textContent =
-      tiempo.includes("Sorteo realizado el")
-        ? tiempo
-        : "Juega en " + tiempo;
+      "Juega en " +
+      calcularTiempoRestante(fechaSorteoActual);
 
   }
 }
