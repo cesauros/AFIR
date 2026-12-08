@@ -215,19 +215,30 @@ button.numero.reservado {
 /* TRANSICIÓN AMARILLO ↔ ROJO */
 
 @keyframes transicionReservado {
+
   0%, 100% {
-    background: #e53935 !important;
-    box-shadow: 0 0 10px rgba(229, 57, 53, .7);
+    background: linear-gradient(
+      145deg,
+      #ff7777,
+      #a81425 50%,
+      #4c0712
+    );
+    border-color: #ff7777;
   }
 
   50% {
-    background: #ffd740 !important;
-    box-shadow: 0 0 15px rgba(255, 215, 64, .9);
+    background: linear-gradient(
+      145deg,
+      #fff176,
+      #ffd740 50%,
+      #c49000
+    );
+    border-color: #ffe082;
   }
 }
 
 button.numero.reservado.strobe-sesion {
-  animation: transicionReservado 1s ease-in-out infinite !important;
+  animation: transicionReservado 1s ease-in-out infinite;
 }
 
 /* VENDIDOS */
