@@ -212,29 +212,22 @@ button.numero.reservado {
   cursor: default;
 }
 
-/* STROBE: SOLO RESERVAS DE LA SESIÓN ACTUAL */
+/* TRANSICIÓN: SELECCIONADO → RESERVADO */
 
-@keyframes strobeReservado {
+@keyframes transicionReservado {
   0%, 100% {
-    filter: brightness(1);
-    box-shadow:
-      0 0 8px rgba(255,40,55,.65),
-      inset 0 0 7px rgba(255,255,255,.2);
+    background-color: #e53935;
+    box-shadow: 0 0 8px rgba(229, 57, 53, .6);
   }
 
   50% {
-    filter: brightness(1.8) saturate(1.3);
-    box-shadow:
-      0 0 20px #e8c778,
-      0 0 45px #ffd783,
-      0 0 70px rgba(255,215,131,.8),
-      0 0 100px rgba(255,215,131,.45),
-      inset 0 0 15px white;
+    background-color: #ffd740;
+    box-shadow: 0 0 14px rgba(255, 215, 64, .8);
   }
 }
 
 button.numero.reservado.strobe-sesion {
-  animation: strobeReservado .15s steps(2,end) infinite;
+  animation: transicionReservado 1s ease-in-out infinite;
 }
 
 /* VENDIDOS */
