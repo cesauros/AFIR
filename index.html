@@ -2128,19 +2128,43 @@ async function cargarRifas() {
       
       }
       
-      // CONTADOR PROPIO DE ESTA RIFA
+      // MOSTRAR GANADOR O CONSERVAR CONTADOR
+
+      if (
+        rifa.winner_name &&
+        rifa.winner_number !== null &&
+        rifa.winner_number !== undefined
+      ) {
       
-      const contador = document.createElement("p");
+        // GANADOR REGISTRADO
       
-      contador.className = "contador-rifa";
+        const contador = document.createElement("p");
       
-      contador.dataset.fecha = rifa.draw_date || "";
+        contador.className = "contador-rifa";
       
-      contador.textContent =
-        "Juega en " +
-        calcularTiempoRestante(rifa.draw_date);
+        contador.textContent =
+          "🏆 Ganador: " + rifa.winner_name +
+          " | Número ganador: " +
+          String(rifa.winner_number).padStart(2, "0");
       
-      info.appendChild(contador);
+        info.appendChild(contador);
+      
+      } else {
+      
+        // SIN GANADOR: CONSERVAR CONTADOR ORIGINAL
+      
+        const contador = document.createElement("p");
+      
+        contador.className = "contador-rifa";
+      
+        contador.dataset.fecha = rifa.draw_date || "";
+      
+        contador.textContent =
+          "Juega en " +
+          calcularTiempoRestante(rifa.draw_date);
+      
+        info.appendChild(contador);
+      }
       tarjeta.appendChild(img);
       tarjeta.appendChild(info);
       tarjeta.onclick = () => abrirRifa(rifa.id);
