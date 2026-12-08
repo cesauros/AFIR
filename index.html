@@ -212,22 +212,22 @@ button.numero.reservado {
   cursor: default;
 }
 
-/* TRANSICIÓN: SELECCIONADO → RESERVADO */
+/* TRANSICIÓN AMARILLO ↔ ROJO */
 
 @keyframes transicionReservado {
   0%, 100% {
-    background-color: #e53935;
-    box-shadow: 0 0 8px rgba(229, 57, 53, .6);
+    background: #e53935 !important;
+    box-shadow: 0 0 10px rgba(229, 57, 53, .7);
   }
 
   50% {
-    background-color: #ffd740;
-    box-shadow: 0 0 14px rgba(255, 215, 64, .8);
+    background: #ffd740 !important;
+    box-shadow: 0 0 15px rgba(255, 215, 64, .9);
   }
 }
 
 button.numero.reservado.strobe-sesion {
-  animation: transicionReservado 1s ease-in-out infinite;
+  animation: transicionReservado 1s ease-in-out infinite !important;
 }
 
 /* VENDIDOS */
