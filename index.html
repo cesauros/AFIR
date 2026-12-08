@@ -2241,6 +2241,11 @@ async function cargarRifa() {
   
   const rifa = await respuesta.json();
 
+  window.ganadorDefinido =
+    Boolean(rifa.winner_name) &&
+    rifa.winner_number !== null &&
+    rifa.winner_number !== undefined;
+
   document.getElementById("nombreRifaTablero").textContent = rifa.name;
 
   // MOSTRAR GANADOR EN EL TABLERO SI YA EXISTE
@@ -2473,9 +2478,10 @@ function dibujarTablero() {
     x => x.status === "sold"
   ).length;
   
-  const imagenMostrar = vendidos === 100
-    ? imagenOriginalPuzzle
-    : imagenPuzzle;
+  const imagenMostrar = 
+    vendidos === 100 && window.ganadorDefinido
+      ? imagenOriginalPuzzle
+      : imagenPuzzle;
   
   grid.style.setProperty(
     "--puzzle",
