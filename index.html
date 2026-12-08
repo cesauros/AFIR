@@ -2020,6 +2020,9 @@ function actualizarContadoresRifas() {
 
   document.querySelectorAll(".contador-rifa").forEach(elemento => {
 
+    // No modificar las tarjetas que muestran ganadores
+    if (elemento.dataset.fecha === undefined) return;
+  
     const tiempo = calcularTiempoRestante(elemento.dataset.fecha);
 
     const esCuentaRegresiva =
