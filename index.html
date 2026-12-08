@@ -672,7 +672,7 @@ input,
     ← Volver a la portada
   </button>
 
-  <h2>adivina la imagen</h2>
+  <h2 id="nombreRifaTablero"></h2>
 
   <div id="ganadorTablero" class="contador-rifa" hidden></div>
 
@@ -2237,9 +2237,10 @@ async function cargarRifa() {
   if (!respuesta.ok) {
     throw new Error("No se pudo cargar la rifa.");
   }
-
   
   const rifa = await respuesta.json();
+
+  document.getElementById("nombreRifaTablero").textContent = rifa.name;
 
   // MOSTRAR GANADOR EN EL TABLERO SI YA EXISTE
   const ganadorTablero = document.getElementById("ganadorTablero");
