@@ -2092,6 +2092,24 @@ async function cargarRifas() {
 
       info.appendChild(nombre);
 
+      // MOSTRAR GANADOR Y NÚMERO GANADOR
+      if (
+        rifa.winner_name &&
+        rifa.winner_number !== null &&
+        rifa.winner_number !== undefined
+      ) {
+        const ganador = document.createElement("p");
+      
+        ganador.className = "ganador-rifa";
+      
+        ganador.textContent =
+          "🏆 Ganador: " + rifa.winner_name +
+          " | Número ganador: " +
+          String(rifa.winner_number).padStart(2, "0");
+      
+        info.appendChild(ganador);
+      }
+
       if (rifa.ticket_price != null) {
         const precio = document.createElement("p");
         precio.textContent =
