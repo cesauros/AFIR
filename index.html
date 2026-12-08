@@ -717,6 +717,7 @@ const API = "https://blue-poetry-7c73.cesauro.workers.dev";
 let seleccionados = [];
 let numeros = [];
 let imagenPuzzle = "";
+let imagenOriginalPuzzle = "";
 let raffleId = null;
 let fechaSorteoActual = null;
 let numerosReservaSesion = [];
@@ -2283,6 +2284,7 @@ async function cargarRifa() {
   
   const imagenOriginal = normalizarImagen(rifa.puzzle_image);
 
+  imagenOriginalPuzzle = imagenOriginal;
   imagenPuzzle = await crearHalftone(imagenOriginal);
 }
 
@@ -2467,9 +2469,13 @@ function dibujarTablero() {
 
   /* APLICAR EL PUZZLE SOLO DESPUÉS DE CREAR LOS 100 BOTONES */
 
+  const imagenMostrar = vendidos === 100
+    ? imagenOriginalPuzzle
+    : imagenPuzzle;
+  
   grid.style.setProperty(
     "--puzzle",
-    imagenPuzzle ? 'url("' + imagenPuzzle + '")' : "none"
+    imagenMostrar ? 'url("' + imagenMostrar + '")' : "none"
   );
   
   const vendidos = numeros.filter(
