@@ -684,7 +684,7 @@ input,
     Calculando tiempo restante...
   </div>
 
-  <p>Rojo: reservado</p>
+  <p id="leyendaReservado">Rojo: reservado</p>
 
   <input
     id="nombre"
@@ -2267,6 +2267,11 @@ async function cargarRifa() {
     document.getElementById("nombre").hidden = false;
     document.getElementById("telefono").hidden = false;
   }
+
+  document.getElementById("leyendaReservado").hidden =
+  !!(rifa.winner_name &&
+     rifa.winner_number !== null &&
+     rifa.winner_number !== undefined);
   
   // GUARDAR LA FECHA DE SORTEO DE ESTA RIFA
   
