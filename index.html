@@ -2129,8 +2129,10 @@ async function cargarRifas() {
       
         contador.textContent =
           "🏆 " + rifa.winner_name +
-          " | Puesto " +
+          "\nPuesto " +
           String(rifa.winner_number).padStart(2, "0");
+
+        contador.style.whiteSpace = "pre-line";
       
         info.appendChild(contador);
       
