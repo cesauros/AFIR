@@ -2027,9 +2027,11 @@ function actualizarContadoresRifas() {
       !tiempo.startsWith("Sorteo realizado") &&
       tiempo !== "Fecha de sorteo no disponible";
 
-    elemento.textContent = esCuentaRegresiva
-      ? "Juega en " + tiempo
-      : tiempo;
+    elemento.textContent = tiempo.startsWith("Sorteo realizado")
+      ? ""
+      : esCuentaRegresiva
+        ? "Juega en " + tiempo
+        : tiempo;
 
   });
 
