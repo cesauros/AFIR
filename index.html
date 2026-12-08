@@ -674,6 +674,8 @@ input,
 
   <h2>adivina la imagen</h2>
 
+  <div id="ganadorTablero" class="contador-rifa" hidden></div>
+
   <div class="grid cargando" id="grid"></div>
 
   <div id="progreso">0 de 100 números vendidos</div>
@@ -2238,6 +2240,32 @@ async function cargarRifa() {
 
   
   const rifa = await respuesta.json();
+
+  // MOSTRAR GANADOR EN EL TABLERO SI YA EXISTE
+  const ganadorTablero = document.getElementById("ganadorTablero");
+  
+  if (
+    rifa.winner_name &&
+    rifa.winner_number !== null &&
+    rifa.winner_number !== undefined
+  ) {
+    ganadorTablero.textContent =
+      "🏆 " + rifa.winner_name +
+      "\nPuesto " +
+      String(rifa.winner_number).padStart(2, "0");
+  
+    ganadorTablero.style.whiteSpace = "pre-line";
+    ganadorTablero.hidden = false;
+  
+    document.getElementById("nombre").hidden = true;
+    document.getElementById("telefono").hidden = true;
+  
+  } else {
+    ganadorTablero.hidden = true;
+  
+    document.getElementById("nombre").hidden = false;
+    document.getElementById("telefono").hidden = false;
+  }
   
   // GUARDAR LA FECHA DE SORTEO DE ESTA RIFA
   
