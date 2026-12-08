@@ -2020,9 +2020,16 @@ function actualizarContadoresRifas() {
 
   document.querySelectorAll(".contador-rifa").forEach(elemento => {
 
-    elemento.textContent =
-      "Juega en " +
-      calcularTiempoRestante(elemento.dataset.fecha);
+    const tiempo = calcularTiempoRestante(elemento.dataset.fecha);
+
+    const esCuentaRegresiva =
+      !tiempo.startsWith("¡") &&
+      !tiempo.startsWith("Sorteo realizado") &&
+      tiempo !== "Fecha de sorteo no disponible";
+
+    elemento.textContent = esCuentaRegresiva
+      ? "Juega en " + tiempo
+      : tiempo;
 
   });
 
@@ -2031,9 +2038,16 @@ function actualizarContadoresRifas() {
 
   if (contadorTablero && !tablero.classList.contains("oculto")) {
 
-    contadorTablero.textContent =
-      "Juega en " +
-      calcularTiempoRestante(fechaSorteoActual);
+    const tiempo = calcularTiempoRestante(fechaSorteoActual);
+
+    const esCuentaRegresiva =
+      !tiempo.startsWith("¡") &&
+      !tiempo.startsWith("Sorteo realizado") &&
+      tiempo !== "Fecha de sorteo no disponible";
+
+    contadorTablero.textContent = esCuentaRegresiva
+      ? "Juega en " + tiempo
+      : tiempo;
 
   }
 }
