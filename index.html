@@ -2469,6 +2469,10 @@ function dibujarTablero() {
 
   /* APLICAR EL PUZZLE SOLO DESPUÉS DE CREAR LOS 100 BOTONES */
 
+  const vendidos = numeros.filter(
+    x => x.status === "sold"
+  ).length;
+  
   const imagenMostrar = vendidos === 100
     ? imagenOriginalPuzzle
     : imagenPuzzle;
@@ -2477,10 +2481,6 @@ function dibujarTablero() {
     "--puzzle",
     imagenMostrar ? 'url("' + imagenMostrar + '")' : "none"
   );
-  
-  const vendidos = numeros.filter(
-    x => x.status === "sold"
-  ).length;
   
   grid.classList.toggle(
     "completado",
