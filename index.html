@@ -2050,9 +2050,11 @@ function actualizarContadoresRifas() {
 
     elemento.textContent = tiempo.startsWith("Sorteo realizado")
       ? ""
-      : esCuentaRegresiva
-        ? "Juega en " + tiempo
-        : tiempo;
+      : tiempo === "¡El sorteo es mañana!"
+        ? tiempo
+        : esCuentaRegresiva
+          ? "Juega en " + tiempo
+          : tiempo;
 
   });
 
@@ -2164,9 +2166,11 @@ async function cargarRifas() {
       
         contador.dataset.fecha = rifa.draw_date || "";
       
-        contador.textContent =
-          "Juega en " +
-          calcularTiempoRestante(rifa.draw_date);
+        const tiempo = calcularTiempoRestante(rifa.draw_date);
+
+        contador.textContent = tiempo === "¡El sorteo es mañana!"
+          ? tiempo
+          : "Juega en " + tiempo;
       
         info.appendChild(contador);
       }
