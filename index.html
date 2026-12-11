@@ -1998,6 +1998,10 @@ function calcularTiempoRestante(fecha) {
     (objetivo - cursor) / milisegundosDia
   );
 
+  if (meses === 0 && semanas === 0 && diasRestantes === 1) {
+    return "¡El sorteo es mañana!";
+  }
+
   const semanas = Math.floor(diasRestantes / 7);
   const dias = diasRestantes % 7;
 
