@@ -848,6 +848,12 @@ async function comprobarReservaPendiente() {
       numerosReservaSesion = [];
     
     }
+    
+    // ACTUALIZAR VISUALMENTE LOS NÚMEROS
+    if (!grid.classList.contains("cargando") &&
+        !tablero.classList.contains("oculto")) {
+      dibujarTablero();
+    }
     if (!resultado.pending && enlaceNotificacion) {
       enlaceNotificacion = null;
       reservar.textContent = "Confirmar reserva";
