@@ -833,6 +833,21 @@ async function comprobarReservaPendiente() {
     if (!reservaCreadaEnSesion) {
       reservar.hidden = resultado.pending;
     }
+    
+    // ACTIVAR FLASH EN LOS NÚMEROS DE RESERVAS PENDIENTES
+    if (resultado.pending) {
+    
+      const numerosPendientes = numeros
+        .filter(item => item.status === "reserved")
+        .map(item => String(item.number).padStart(2, "0"));
+    
+      numerosReservaSesion = [...numerosPendientes];
+    
+    } else {
+    
+      numerosReservaSesion = [];
+    
+    }
     if (!resultado.pending && enlaceNotificacion) {
       enlaceNotificacion = null;
       reservar.textContent = "Confirmar reserva";
