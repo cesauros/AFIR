@@ -851,6 +851,11 @@ async function comprobarReservaPendiente() {
       );
     
       if (coincidencia) {
+
+        seleccionados = [];
+        grid.querySelectorAll("button.numero.seleccionado").forEach(boton => {
+          boton.classList.remove("seleccionado");
+        });
     
         numerosReservaSesion = coincidencia[1]
           .split(/[,\s]+/)
