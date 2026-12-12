@@ -833,27 +833,6 @@ async function comprobarReservaPendiente() {
     if (!reservaCreadaEnSesion) {
       reservar.hidden = resultado.pending;
     }
-    
-    // ACTIVAR FLASH EN LOS NÚMEROS DE RESERVAS PENDIENTES
-    if (resultado.pending) {
-    
-      const numerosPendientes = numeros
-        .filter(item => item.status === "reserved")
-        .map(item => String(item.number).padStart(2, "0"));
-    
-      numerosReservaSesion = [...numerosPendientes];
-    
-    } else {
-    
-      numerosReservaSesion = [];
-    
-    }
-    
-    // ACTUALIZAR VISUALMENTE LOS NÚMEROS
-    if (!grid.classList.contains("cargando") &&
-        !tablero.classList.contains("oculto")) {
-      dibujarTablero();
-    }
     if (!resultado.pending && enlaceNotificacion) {
       enlaceNotificacion = null;
       reservar.textContent = "Confirmar reserva";
@@ -863,6 +842,37 @@ async function comprobarReservaPendiente() {
     mensaje.textContent = resultado.pending
       ? resultado.message
       : "";
+    
+    // IDENTIFICAR EXCLUSIVAMENTE LOS NÚMEROS DE ESTE COMPRADOR
+    if (resultado.pending && resultado.message) {
+    
+      const coincidencia = resultado.message.match(
+        /los números\s+(.+?)\s+están reservados/i
+      );
+    
+      if (coincidencia) {
+    
+        numerosReservaSesion = coincidencia[1]
+          .split(/[,\s]+/)
+          .map(n => n.trim())
+          .filter(n => /^\d{1,2}$/.test(n))
+          .map(n => n.padStart(2, "0"));
+    
+      }
+    
+    } else {
+    
+      numerosReservaSesion = [];
+    
+    }
+    
+    // ACTUALIZAR EL EFECTO VISUAL
+    if (
+      !grid.classList.contains("cargando") &&
+      !tablero.classList.contains("oculto")
+    ) {
+      dibujarTablero();
+    }
 
     const ocultarDatos =
       reservaCreadaEnSesion || resultado.pending;
