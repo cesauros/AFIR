@@ -2388,12 +2388,6 @@ document.getElementById("volver").onclick = () => {
   document.getElementById("telefono").hidden = false;
   
   enlaceNotificacion = null;
-  // DETENER STROBE AL SALIR DE LA RIFA
-  numerosReservaSesion = [];
-  
-  grid.querySelectorAll(".strobe-sesion").forEach(boton => {
-    boton.classList.remove("strobe-sesion");
-  });
   reservaCreadaEnSesion = false;
   notificacionEnviada = false;
   celebracionActiva = false;
