@@ -2600,37 +2600,13 @@ function iniciarContadorCancelacion(createdAt) {
 
   clearInterval(temporizadorCancelacion);
 
-  const fechaCreacion = new Date(
-    createdAt.replace(" ", "T") + "Z"
-  );
-
-  if (isNaN(fechaCreacion.getTime())) {
-    cancelarReserva.hidden = true;
-    tiempoCancelacion.hidden = true;
-    return;
-  }
-
-  fechaLimiteCancelacion =
-    fechaCreacion.getTime() + 30 * 60 * 1000;
+  // Iniciar los 30 minutos desde la confirmación recibida
+  fechaLimiteCancelacion = Date.now() + 30 * 60 * 1000;
 
   cancelarReserva.hidden = false;
-
-  setTimeout(() => {
-    console.log("ESTADO DEL BOTÓN 1 SEGUNDO DESPUÉS:", {
-      hidden: cancelarReserva.hidden,
-      display: getComputedStyle(cancelarReserva).display,
-      visibility: getComputedStyle(cancelarReserva).visibility
-    });
-  }, 1000);
-
-    console.log("BOTÓN CANCELAR ACTIVADO:", {
-    hidden: cancelarReserva.hidden,
-    fechaCreacion: fechaCreacion,
-    fechaLimite: fechaLimiteCancelacion,
-    ahora: Date.now()
-  });
-  
   cancelarReserva.disabled = false;
+  cancelarReserva.textContent = "Cancelar reserva";
+
   tiempoCancelacion.hidden = false;
 
   function actualizarContador() {
