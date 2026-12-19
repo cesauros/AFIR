@@ -467,37 +467,43 @@ filter:
   cursor: pointer;
 }
 
+
+/* APARIENCIA BOTONES CONFIRMAR RESERVA, NOTIFICAR WPP, CANCELAR RESERVA */
+
+#reservar,
+#participar,
+#cancelarReserva {
+  width: 250px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 15px 25px;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* BOTONES DORADOS */
+
 #reservar,
 #participar {
   background: linear-gradient(145deg,#e8c778,#a87926);
   color: #17110a;
   border: 1px solid #ffe6a0;
-  padding: 15px 25px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
+}
+
+/* BOTÓN ROJO */
+
+#cancelarReserva {
+  background: linear-gradient(145deg,#ff7777,#a81425 50%,#4c0712);
+  color: white;
+  border: 1px solid #ff7777;
 }
 
 #reservar:disabled {
   opacity: .5;
   cursor: wait;
-}
-
-#cancelarReserva {
-  background: linear-gradient(
-    145deg,
-    #ff7777,
-    #a81425 50%,
-    #4c0712
-  );
-  color: white;
-  border: 1px solid #ff7777;
-  padding: 15px 25px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-  font-family: Arial, sans-serif;
-  font-size: 16px;
 }
 
 input,
