@@ -2601,7 +2601,12 @@ function iniciarContadorCancelacion(createdAt) {
   clearInterval(temporizadorCancelacion);
 
   // Iniciar los 30 minutos desde la confirmación recibida
-  fechaLimiteCancelacion = Date.now() + 30 * 60 * 1000;
+  const fechaCreacion = new Date(
+    createdAt.replace(" ", "T") + "Z"
+  );
+  
+  fechaLimiteCancelacion =
+    fechaCreacion.getTime() + 30 * 60 * 1000;
 
   cancelarReserva.hidden = false;
   cancelarReserva.disabled = false;
