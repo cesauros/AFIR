@@ -2588,37 +2588,25 @@ function crearRipple(boton) {
   }, { once: true });
 }
 
-function iniciarContadorCancelacion(createdAt) {
+function iniciarContadorCancelacion(segundosRestantes) {
 
   clearInterval(temporizadorCancelacion);
 
-  // Iniciar los 30 minutos desde la confirmación recibida
-  const fechaCreacion = new Date(
-    createdAt.replace(" ", "T") + "Z"
-  );
-  
-  fechaLimiteCancelacion =
-    fechaCreacion.getTime() + 30 * 60 * 1000;
+  const duracionInicial =
+    Math.max(0, Number(segundosRestantes) || 0) * 1000;
 
-  console.log("COMPROBACIÓN:", {
-    createdAt,
-    fechaCreacion: fechaCreacion.toISOString(),
-    fechaLimite: new Date(fechaLimiteCancelacion).toISOString(),
-    ahora: new Date().toISOString(),
-    restante: Math.round(
-      (fechaLimiteCancelacion - Date.now()) / 1000
-    )
-  });
-  
-  cancelarReserva.hidden = false;
+  const inicioContador = performance.now();
+
+  cancelarReserva.hidden = duracionInicial <= 0;
   cancelarReserva.disabled = false;
   cancelarReserva.textContent = "Cancelar reserva";
 
-  tiempoCancelacion.hidden = false;
+  tiempoCancelacion.hidden = duracionInicial <= 0;
 
   function actualizarContador() {
 
-    const restante = fechaLimiteCancelacion - Date.now();
+    const transcurrido = performance.now() - inicioContador;
+    const restante = duracionInicial - transcurrido;
 
     if (restante <= 0) {
       clearInterval(temporizadorCancelacion);
@@ -2636,12 +2624,14 @@ function iniciarContadorCancelacion(createdAt) {
       String(segundos).padStart(2, "0");
   }
 
-  actualizarContador();
+  if (duracionInicial > 0) {
+    actualizarContador();
 
-  temporizadorCancelacion = setInterval(
-    actualizarContador,
-    1000
-  );
+    temporizadorCancelacion = setInterval(
+      actualizarContador,
+      1000
+    );
+  }
 }
 
 cancelarReserva.onclick = async () => {
@@ -2832,7 +2822,7 @@ reservar.onclick = async () => {
     telefonoReservaActual = telefono;
     
     iniciarContadorCancelacion(
-      resultado.reservation.created_at
+      resultado.reservation.cancel_seconds_remaining
     );
 
     document.getElementById("nombre").hidden = true;
