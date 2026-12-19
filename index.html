@@ -763,7 +763,6 @@ let imagenOriginalPuzzle = "";
 let raffleId = null;
 let fechaSorteoActual = null;
 let numerosReservaSesion = [];
-let mensajeReservaSesion = "";
 
 /* IDENTIFICADOR PARA EVITAR CARGAS ANTIGUAS */
 
@@ -2284,7 +2283,7 @@ async function abrirRifa(id) {
   reservar.hidden = true;
 actualizarBotonReserva();
 
-  mensaje.textContent = mensajeReservaSesion;
+  mensaje.textContent = "";
 
   grid.classList.add("cargando");
   grid.style.backgroundImage = "none";
@@ -2384,9 +2383,6 @@ async function cargarRifa() {
 }
 
 document.getElementById("volver").onclick = () => {
-
-  mensajeReservaSesion = mensaje.textContent;
-  
   document.getElementById("nombre").hidden = false;
   document.getElementById("telefono").hidden = false;
   
