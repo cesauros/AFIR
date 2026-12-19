@@ -898,15 +898,7 @@ async function comprobarReservaPendiente() {
     }
 
     const ocultarDatos =
-      reservaCreadaEnSesion || resultado.pending;
-      console.log("DIAGNÓSTICO RESERVA:", {
-        reservaCreadaEnSesion,
-        pending: resultado.pending,
-        ocultarDatos,
-        nombreVisible: !document.getElementById("nombre").hidden,
-        telefonoVisible: !document.getElementById("telefono").hidden
-      });
-
+    reservaCreadaEnSesion || resultado.pending;
     document.getElementById("nombre").hidden = ocultarDatos;
     document.getElementById("telefono").hidden = ocultarDatos;
 
