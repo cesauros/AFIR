@@ -715,9 +715,17 @@ input,
 
   <p id="mensaje"></p>
   
+  <p id="mensaje"></p>
+
   <button id="reservar" hidden>
     confirmar reserva
   </button>
+  
+  <button id="cancelarReserva" hidden>
+    Cancelar reserva
+  </button>
+  
+  <p id="tiempoCancelacion" hidden></p>
 
 </section>
 
@@ -812,6 +820,16 @@ function progresoTransicion() {
   
 let telefonoPendiente = "";
 let comprobandoReserva = false;
+
+// CANCELACIÓN DE RESERVAS
+
+let codigoReservaActual = null;
+let telefonoReservaActual = null;
+let temporizadorCancelacion = null;
+let fechaLimiteCancelacion = null;
+
+const cancelarReserva = document.getElementById("cancelarReserva");
+const tiempoCancelacion = document.getElementById("tiempoCancelacion");
 
 async function comprobarReservaPendiente() {
   const telefono = document.getElementById("telefono").value.trim();
@@ -2578,6 +2596,136 @@ function crearRipple(boton) {
   }, { once: true });
 }
 
+function iniciarContadorCancelacion(createdAt) {
+
+  clearInterval(temporizadorCancelacion);
+
+  const fechaCreacion = new Date(
+    createdAt.replace(" ", "T") + "Z"
+  );
+
+  if (isNaN(fechaCreacion.getTime())) {
+    cancelarReserva.hidden = true;
+    tiempoCancelacion.hidden = true;
+    return;
+  }
+
+  fechaLimiteCancelacion =
+    fechaCreacion.getTime() + 30 * 60 * 1000;
+
+  cancelarReserva.hidden = false;
+  cancelarReserva.disabled = false;
+  tiempoCancelacion.hidden = false;
+
+  function actualizarContador() {
+
+    const restante = fechaLimiteCancelacion - Date.now();
+
+    if (restante <= 0) {
+      clearInterval(temporizadorCancelacion);
+      cancelarReserva.hidden = true;
+      tiempoCancelacion.hidden = true;
+      return;
+    }
+
+    const minutos = Math.floor(restante / 60000);
+    const segundos = Math.floor((restante % 60000) / 1000);
+
+    tiempoCancelacion.textContent =
+      "Tiempo disponible para cancelar: " +
+      String(minutos).padStart(2, "0") + ":" +
+      String(segundos).padStart(2, "0");
+  }
+
+  actualizarContador();
+
+  temporizadorCancelacion = setInterval(
+    actualizarContador,
+    1000
+  );
+}
+
+cancelarReserva.onclick = async () => {
+
+  if (!codigoReservaActual || !telefonoReservaActual) return;
+
+  cancelarReserva.disabled = true;
+  cancelarReserva.textContent = "Cancelando...";
+
+  try {
+
+    const respuesta = await fetch(
+      API + "/api/reservations/cancel",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          reservation_code: codigoReservaActual,
+          phone: telefonoReservaActual
+        })
+      }
+    );
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+
+      if (respuesta.status === 409) {
+        clearInterval(temporizadorCancelacion);
+        cancelarReserva.hidden = true;
+        tiempoCancelacion.hidden = true;
+      }
+
+      throw new Error(
+        resultado.error || "No se pudo cancelar la reserva."
+      );
+    }
+
+    clearInterval(temporizadorCancelacion);
+
+    codigoReservaActual = null;
+    telefonoReservaActual = null;
+    fechaLimiteCancelacion = null;
+
+    cancelarReserva.hidden = true;
+    tiempoCancelacion.hidden = true;
+
+    cancelarReserva.disabled = false;
+    cancelarReserva.textContent = "Cancelar reserva";
+
+    enlaceNotificacion = null;
+    reservaCreadaEnSesion = false;
+    reservaCreada = false;
+    numerosReservaSesion = [];
+
+    reservar.hidden = true;
+    reservar.disabled = false;
+    reservar.textContent = "Confirmar reserva";
+
+    document.getElementById("nombre").hidden = false;
+    document.getElementById("telefono").hidden = false;
+
+    celebracionActiva = false;
+    danzaActiva = false;
+    notificacionEnviada = false;
+
+    grid.classList.remove("celebracion");
+
+    mensaje.textContent = "Reserva cancelada correctamente. Tus números están disponibles nuevamente.";
+
+    await cargarNumeros();
+
+  } catch (error) {
+
+    mensaje.textContent = error.message;
+
+    cancelarReserva.disabled = false;
+    cancelarReserva.textContent = "Cancelar reserva";
+  }
+};
+  
 // RESERVAR NÚMEROS
 
 reservar.onclick = async () => {
@@ -2680,6 +2828,13 @@ reservar.onclick = async () => {
     }
 
     reservaCreadaEnSesion = true;
+
+    codigoReservaActual = resultado.reservation.reservation_code;
+    telefonoReservaActual = telefono;
+    
+    iniciarContadorCancelacion(
+      resultado.reservation.created_at
+    );
 
     document.getElementById("nombre").hidden = true;
     document.getElementById("telefono").hidden = true;
