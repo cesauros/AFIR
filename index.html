@@ -2836,6 +2836,14 @@ reservar.onclick = async () => {
       resultado.reservation.created_at
     );
 
+    console.log("DATOS PARA CANCELACIÓN:", {
+      codigo: codigoReservaActual,
+      telefono: telefonoReservaActual,
+      created_at: resultado.reservation.created_at,
+      boton: cancelarReserva,
+      hidden: cancelarReserva.hidden
+    });
+
     document.getElementById("nombre").hidden = true;
     document.getElementById("telefono").hidden = true;
 
