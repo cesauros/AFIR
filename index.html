@@ -2614,6 +2614,14 @@ function iniciarContadorCancelacion(createdAt) {
     fechaCreacion.getTime() + 30 * 60 * 1000;
 
   cancelarReserva.hidden = false;
+
+    console.log("BOTÓN CANCELAR ACTIVADO:", {
+    hidden: cancelarReserva.hidden,
+    fechaCreacion: fechaCreacion,
+    fechaLimite: fechaLimiteCancelacion,
+    ahora: Date.now()
+  });
+  
   cancelarReserva.disabled = false;
   tiempoCancelacion.hidden = false;
 
