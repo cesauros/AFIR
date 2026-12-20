@@ -173,7 +173,7 @@ button.numero:hover:not(:disabled) {
     inset 0 0 8px rgba(255,255,255,.25);
 }
 
-/* seleccionados */
+/* SELECCIONADOS */
 
 button.numero.seleccionado {
   background: linear-gradient(
@@ -761,6 +761,7 @@ input,
 
 const API = "https://blue-poetry-7c73.cesauro.workers.dev";
 
+let seleccionados = [];
 let numeros = [];
 let imagenPuzzle = "";
 let imagenOriginalPuzzle = "";
@@ -780,7 +781,6 @@ function obtenerEstadoRifa(id) {
       enlaceNotificacion: null,
       reservaCreadaEnSesion: false,
       mensajeConfirmacion: "",
-      seleccionados: [],
       numerosReservaSesion: [],
       codigoReservaActual: null,
       telefonoReservaActual: null,
@@ -916,7 +916,7 @@ async function comprobarReservaPendiente() {
     
       if (coincidencia) {
 
-        estadoRifaActual.seleccionados = [];
+        seleccionados = [];
         grid.querySelectorAll("button.numero.seleccionado").forEach(boton => {
           boton.classList.remove("seleccionado");
         });
@@ -2299,7 +2299,7 @@ async function abrirRifa(id) {
   reservar.textContent = "Confirmar reserva";
 
   cargaNumerosId++;
-  estadoRifaActual.seleccionados = [];
+  seleccionados = [];
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
@@ -2485,7 +2485,7 @@ async function cargarNumeros() {
 
     numeros = datos;
 
-    estadoRifaActual.seleccionados = estadoRifaActual.seleccionados.filter(n => {
+    seleccionados = seleccionados.filter(n => {
       const item = numeros.find(x => x.number === n);
 
       return item && item.status === "available";
@@ -2560,7 +2560,7 @@ function dibujarTablero() {
       b.style.visibility = "hidden";
     }
 
-    if (estadoRifaActual.seleccionados.includes(n)) {
+    if (seleccionados.includes(n)) {
       b.classList.add("seleccionado");
     }
 
@@ -2568,27 +2568,27 @@ function dibujarTablero() {
 
       if (status !== "available") return;
 
-      if (estadoRifaActual.seleccionados.includes(n)) {
-        estadoRifaActual.seleccionados = estadoRifaActual.seleccionados.filter(x => x !== n);
+      if (seleccionados.includes(n)) {
+        seleccionados = seleccionados.filter(x => x !== n);
       } else {
-        estadoRifaActual.seleccionados.push(n);
+        seleccionados.push(n);
       }
       
       // ACTIVAR RESPLANDOR DORADO
-      grid.classList.toggle("celebracion", estadoRifaActual.seleccionados.length > 0);
+      grid.classList.toggle("celebracion", seleccionados.length > 0);
 
       // TRANSICIÓN DE LOS DESTELLOS 1 Y 2
 
-      if (estadoRifaActual.seleccionados.length > 0 && !danzaActiva) {
+      if (seleccionados.length > 0 && !danzaActiva) {
         iniciarTransicionDanza(true);
       }
 
-      if (estadoRifaActual.seleccionados.length === 0 && danzaActiva) {
+      if (seleccionados.length === 0 && danzaActiva) {
         iniciarTransicionDanza(false);
         separacionDanza = 0;
       }
 
-      danzaActiva = estadoRifaActual.seleccionados.length > 0;
+      danzaActiva = seleccionados.length > 0;
 
       dibujarTablero();
       const botonRipple = [...grid.querySelectorAll("button.numero")]
@@ -2847,7 +2847,7 @@ reservar.onclick = async () => {
     return;
   }
 
-  if (!estadoRifaActual.seleccionados.length) {
+  if (!seleccionados.length) {
     mensaje.textContent = "Selecciona al menos un número.";
     return;
   }
@@ -2883,7 +2883,7 @@ reservar.onclick = async () => {
           name: nombre,
           phone: telefono,
           contactType: contactType,
-          numbers: estadoRifaActual.seleccionados
+          numbers: seleccionados
         })
       }
     );
@@ -2942,12 +2942,12 @@ reservar.onclick = async () => {
     
     reservar.hidden = false;
 
-    const numerosComprados = [...estadoRifaActual.seleccionados];
+    const numerosComprados = [...seleccionados];
 
     // Identificar exclusivamente las casillas reservadas en esta sesión
     estadoRifaActual.numerosReservaSesion = [...numerosComprados];
     
-    estadoRifaActual.seleccionados = [];
+    seleccionados = [];
     
     await cargarNumeros();
 
