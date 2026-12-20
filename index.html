@@ -767,7 +767,6 @@ let imagenPuzzle = "";
 let imagenOriginalPuzzle = "";
 let raffleId = null;
 let fechaSorteoActual = null;
-let numerosReservaSesion = [];
 
 // ESTADO INDEPENDIENTE DE CADA RIFA
 
@@ -782,6 +781,7 @@ function obtenerEstadoRifa(id) {
       enlaceNotificacion: null,
       reservaCreadaEnSesion: false,
       mensajeConfirmacion: "",
+      numerosReservaSesion: [],
       codigoReservaActual: null,
       telefonoReservaActual: null,
       temporizadorCancelacion: null,
@@ -921,7 +921,7 @@ async function comprobarReservaPendiente() {
           boton.classList.remove("seleccionado");
         });
     
-        numerosReservaSesion = coincidencia[1]
+        estadoRifaActual.numerosReservaSesion = coincidencia[1]
           .split(/[,\s]+/)
           .map(n => n.trim())
           .filter(n => /^\d{1,2}$/.test(n))
@@ -931,7 +931,7 @@ async function comprobarReservaPendiente() {
     
     } else {
     
-      numerosReservaSesion = [];
+      estadoRifaActual.numerosReservaSesion = [];
     
     }
     
@@ -2549,7 +2549,7 @@ function dibujarTablero() {
       b.classList.add("reservado");
       b.disabled = true;
     
-      if (numerosReservaSesion.includes(n)) {
+      if (estadoRifaActual.numerosReservaSesion.includes(n)) {
         b.classList.add("strobe-sesion");
       }
     }
@@ -2776,7 +2776,7 @@ cancelarReserva.onclick = async () => {
     estadoRifaActual.enlaceNotificacion = null;
     estadoRifaActual.reservaCreadaEnSesion = false;
     reservaCreada = false;
-    numerosReservaSesion = [];
+    estadoRifaActual.numerosReservaSesion = [];
     estadoRifaActual.mensajeConfirmacion = "";
 
     reservar.hidden = true;
@@ -2820,7 +2820,7 @@ reservar.onclick = async () => {
     grid.classList.remove("celebracion");
   
     // DETENER STROBE DE ESTA SESIÓN
-    numerosReservaSesion = [];
+    estadoRifaActual.numerosReservaSesion = [];
   
     grid.querySelectorAll(".strobe-sesion").forEach(boton => {
       boton.classList.remove("strobe-sesion");
@@ -2945,7 +2945,7 @@ reservar.onclick = async () => {
     const numerosComprados = [...seleccionados];
 
     // Identificar exclusivamente las casillas reservadas en esta sesión
-    numerosReservaSesion = [...numerosComprados];
+    estadoRifaActual.numerosReservaSesion = [...numerosComprados];
     
     seleccionados = [];
     
