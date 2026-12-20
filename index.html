@@ -2337,12 +2337,15 @@ actualizarBotonReserva();
   
     const reservaActiva =
       estadoRifaActual.reservaCreadaEnSesion;
-  
+    
+    const reservaPendiente =
+      !!estadoRifaActual.mensajeConfirmacion;
+    
     document.getElementById("nombre").hidden =
-      reservaActiva || !!window.ganadorDefinido;
-  
+      reservaActiva || reservaPendiente || !!window.ganadorDefinido;
+    
     document.getElementById("telefono").hidden =
-      reservaActiva || !!window.ganadorDefinido;
+      reservaActiva || reservaPendiente || !!window.ganadorDefinido;
   
     reservar.hidden =
       !estadoRifaActual.enlaceNotificacion;
