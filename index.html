@@ -2290,6 +2290,8 @@ async function abrirRifa(id) {
   raffleId = nuevoId;
 
   estadoRifaActual = obtenerEstadoRifa(raffleId);
+  cancelarReserva.hidden = !estadoRifaActual.codigoReservaActual;
+  tiempoCancelacion.hidden = !estadoRifaActual.codigoReservaActual;
 
   // REINICIAR SOLAMENTE EL ESTADO VISUAL DE LAS ANIMACIONES
   notificacionEnviada = false;
