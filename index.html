@@ -2288,6 +2288,12 @@ async function abrirRifa(id) {
   reservar.hidden = true;
 actualizarBotonReserva();
 
+if (enlaceNotificacion && reservaCreadaEnSesion) {
+  reservar.hidden = false;
+  reservar.textContent = "Notificar por WhatsApp";
+  reservar.disabled = false;
+}
+
   mensaje.textContent = "";
 
   grid.classList.add("cargando");
@@ -2391,9 +2397,6 @@ document.getElementById("volver").onclick = () => {
   document.getElementById("nombre").hidden = false;
   document.getElementById("telefono").hidden = false;
   
-  enlaceNotificacion = null;
-  reservaCreadaEnSesion = false;
-  notificacionEnviada = false;
   celebracionActiva = false;
   danzaActiva = false;
   grid.classList.remove("celebracion");
