@@ -2734,10 +2734,23 @@ cancelarReserva.onclick = async () => {
     if (!respuesta.ok) {
 
       if (respuesta.status === 409) {
+
         clearInterval(estadoRifaActual.temporizadorCancelacion);
+      
         estadoRifaActual.temporizadorCancelacion = null;
+        estadoRifaActual.fechaLimiteCancelacion = null;
+        estadoRifaActual.codigoReservaActual = null;
+        estadoRifaActual.telefonoReservaActual = null;
+        estadoRifaActual.enlaceNotificacion = null;
+        estadoRifaActual.reservaCreadaEnSesion = false;
+        estadoRifaActual.mensajeConfirmacion = "";
+      
         cancelarReserva.hidden = true;
         tiempoCancelacion.hidden = true;
+      
+        reservar.hidden = true;
+        mensaje.textContent = "Esta reserva ya no está disponible.";
+      
       }
 
       throw new Error(
