@@ -2308,7 +2308,8 @@ async function abrirRifa(id) {
   reservar.hidden = true;
 actualizarBotonReserva();
 
-  mensaje.textContent = "";
+  mensaje.textContent =
+  estadoRifaActual.mensajeConfirmacion || "";
 
   grid.classList.add("cargando");
   grid.style.backgroundImage = "none";
