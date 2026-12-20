@@ -769,10 +769,28 @@ let raffleId = null;
 let fechaSorteoActual = null;
 let numerosReservaSesion = [];
 
+// ESTADO INDEPENDIENTE DE CADA RIFA
+
+const estadosRifas = Object.create(null);
+
+let estadoRifaActual = null;
+
+function obtenerEstadoRifa(id) {
+
+  if (!estadosRifas[id]) {
+    estadosRifas[id] = {
+      enlaceNotificacion: null,
+      reservaCreadaEnSesion: false,
+      mensajeConfirmacion: ""
+    };
+  }
+
+  return estadosRifas[id];
+}
+
 /* IDENTIFICADOR PARA EVITAR CARGAS ANTIGUAS */
 
 let cargaNumerosId = 0;
-let enlaceNotificacion = null;
 let reservaCreada = false;
 
 // ESTADOS DE INTERACCIÓN DE LOS DESTELLOS
@@ -780,7 +798,6 @@ let reservaCreada = false;
 let danzaActiva = false;
 let celebracionActiva = false;
 let notificacionEnviada = false;
-let reservaCreadaEnSesion = false;
 
 let anguloDanza = 0;
 let ultimoFrameDanza = performance.now();
@@ -876,18 +893,20 @@ async function comprobarReservaPendiente() {
 
     if (!respuesta.ok) return;
 
-    if (!reservaCreadaEnSesion) {
+    if (!estadoRifaActual.reservaCreadaEnSesion) {
       reservar.hidden = resultado.pending;
     }
-    if (!resultado.pending && enlaceNotificacion) {
-      enlaceNotificacion = null;
+    if (!resultado.pending && estadoRifaActual.enlaceNotificacion) {
+      estadoRifaActual.enlaceNotificacion = null;
       reservar.textContent = "Confirmar reserva";
       reservar.disabled = false;
     }
 
-    mensaje.textContent = resultado.pending
-      ? resultado.message
-      : "";
+    if (!estadoRifaActual.reservaCreadaEnSesion) {
+      mensaje.textContent = resultado.pending
+        ? resultado.message
+        : "";
+    }
     
     // IDENTIFICAR EXCLUSIVAMENTE LOS NÚMEROS DE ESTE COMPRADOR
     if (resultado.pending && resultado.message) {
@@ -926,7 +945,7 @@ async function comprobarReservaPendiente() {
     }
 
     const ocultarDatos =
-    reservaCreadaEnSesion || resultado.pending;
+    estadoRifaActual.reservaCreadaEnSesion || resultado.pending;
     document.getElementById("nombre").hidden = ocultarDatos;
     document.getElementById("telefono").hidden = ocultarDatos;
 
@@ -2270,9 +2289,9 @@ async function abrirRifa(id) {
 
   raffleId = nuevoId;
 
-  // REINICIAR ESTADO DE LA SESIÓN ANTERIOR
-  reservaCreadaEnSesion = false;
-  enlaceNotificacion = null;
+  estadoRifaActual = obtenerEstadoRifa(raffleId);
+
+  // REINICIAR SOLAMENTE EL ESTADO VISUAL DE LAS ANIMACIONES
   notificacionEnviada = false;
 
   reservar.disabled = false;
@@ -2283,19 +2302,10 @@ async function abrirRifa(id) {
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
-  const reservaActiva = reservaCreadaEnSesion && !!enlaceNotificacion;
-
-  document.getElementById("nombre").hidden = reservaActiva;
-  document.getElementById("telefono").hidden = reservaActiva;
-  
-  reservar.hidden = !reservaActiva;
-  
-  if (reservaActiva) {
-    reservar.textContent = "Notificar por WhatsApp";
-    reservar.disabled = false;
-  } else {
-    actualizarBotonReserva();
-  }
+  document.getElementById("nombre").hidden = false;
+  document.getElementById("telefono").hidden = false;
+  reservar.hidden = true;
+actualizarBotonReserva();
 
   mensaje.textContent = "";
 
@@ -2317,6 +2327,29 @@ async function abrirRifa(id) {
 
   try {
     await cargarRifa();
+  
+    // RESTAURAR LOS DATOS DE ESTA RIFA
+  
+    const reservaActiva =
+      estadoRifaActual.reservaCreadaEnSesion;
+  
+    document.getElementById("nombre").hidden =
+      reservaActiva || !!window.ganadorDefinido;
+  
+    document.getElementById("telefono").hidden =
+      reservaActiva || !!window.ganadorDefinido;
+  
+    reservar.hidden =
+      !estadoRifaActual.enlaceNotificacion;
+  
+    if (estadoRifaActual.enlaceNotificacion) {
+      reservar.textContent = "Notificar por WhatsApp";
+      reservar.disabled = false;
+    }
+  
+    mensaje.textContent =
+      estadoRifaActual.mensajeConfirmacion || "";
+  
     await cargarNumeros();
 
   } catch(error) {
@@ -2400,6 +2433,7 @@ document.getElementById("volver").onclick = () => {
   document.getElementById("nombre").hidden = false;
   document.getElementById("telefono").hidden = false;
   
+  notificacionEnviada = false;
   celebracionActiva = false;
   danzaActiva = false;
   grid.classList.remove("celebracion");
@@ -2711,10 +2745,11 @@ cancelarReserva.onclick = async () => {
     cancelarReserva.disabled = false;
     cancelarReserva.textContent = "Cancelar reserva";
 
-    enlaceNotificacion = null;
-    reservaCreadaEnSesion = false;
+    estadoRifaActual.enlaceNotificacion = null;
+    estadoRifaActual.reservaCreadaEnSesion = false;
     reservaCreada = false;
     numerosReservaSesion = [];
+    estadoRifaActual.mensajeConfirmacion = "";
 
     reservar.hidden = true;
     reservar.disabled = false;
@@ -2747,8 +2782,8 @@ cancelarReserva.onclick = async () => {
 reservar.onclick = async () => {
 
   // SEGUNDO CLIC: ABRIR WHATSAPP
-  if (enlaceNotificacion) {
-    window.open(enlaceNotificacion, "_blank");
+  if (estadoRifaActual.enlaceNotificacion) {
+    window.open(estadoRifaActual.enlaceNotificacion, "_blank");
   
     celebracionActiva = false;
     danzaActiva = false;
@@ -2763,7 +2798,7 @@ reservar.onclick = async () => {
       boton.classList.remove("strobe-sesion");
     });
   
-    enlaceNotificacion = null;
+    estadoRifaActual.enlaceNotificacion = null;
     reservar.hidden = true;
     reservar.textContent = "Confirmar reserva";
     return;
@@ -2843,7 +2878,7 @@ reservar.onclick = async () => {
       );
     }
 
-    reservaCreadaEnSesion = true;
+    estadoRifaActual.reservaCreadaEnSesion = true;
 
     codigoReservaActual = resultado.reservation.reservation_code;
     telefonoReservaActual = telefono;
@@ -2855,15 +2890,24 @@ reservar.onclick = async () => {
     document.getElementById("nombre").hidden = true;
     document.getElementById("telefono").hidden = true;
 
-    enlaceNotificacion = resultado.admin_whatsapp_url;
+    estadoRifaActual.enlaceNotificacion = resultado.admin_whatsapp_url;
 
-    // MOSTRAR EL MENSAJE COMPLETO QUE SE ENVIARÁ POR WHATSAPP
+    // GUARDAR Y MOSTRAR EL MENSAJE DE ESTA RIFA
+
+    if (estadoRifaActual.enlaceNotificacion) {
     
-    if (enlaceNotificacion) {
-      const urlWhatsApp = new URL(enlaceNotificacion);
-      const mensajeWhatsApp = urlWhatsApp.searchParams.get("text");
+      const urlWhatsApp = new URL(
+        estadoRifaActual.enlaceNotificacion
+      );
     
-      mensaje.textContent = mensajeWhatsApp || "";
+      const mensajeWhatsApp =
+        urlWhatsApp.searchParams.get("text");
+    
+      estadoRifaActual.mensajeConfirmacion =
+        mensajeWhatsApp || "";
+    
+      mensaje.textContent =
+        estadoRifaActual.mensajeConfirmacion;
     }
     
     reservar.hidden = false;
@@ -2877,7 +2921,7 @@ reservar.onclick = async () => {
     
     await cargarNumeros();
 
-    if (enlaceNotificacion) {
+    if (estadoRifaActual.enlaceNotificacion) {
       reservar.textContent = "Notificar por WhatsApp";
       reservar.disabled = false;
     } else {
