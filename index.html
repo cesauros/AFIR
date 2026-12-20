@@ -783,7 +783,9 @@ function obtenerEstadoRifa(id) {
       reservaCreadaEnSesion: false,
       mensajeConfirmacion: "",
       codigoReservaActual: null,
-      telefonoReservaActual: null
+      telefonoReservaActual: null,
+      temporizadorCancelacion: null,
+      fechaLimiteCancelacion: null
     };
   }
 
@@ -869,9 +871,6 @@ let telefonoPendiente = "";
 let comprobandoReserva = false;
 
 // CANCELACIÓN DE RESERVAS
-
-let temporizadorCancelacion = null;
-let fechaLimiteCancelacion = null;
 
 const cancelarReserva = document.getElementById("cancelarReserva");
 const tiempoCancelacion = document.getElementById("tiempoCancelacion");
@@ -2653,12 +2652,17 @@ function crearRipple(boton) {
 
 function iniciarContadorCancelacion(segundosRestantes) {
 
-  clearInterval(temporizadorCancelacion);
+  if (!estadoRifaActual) return;
+
+  clearInterval(estadoRifaActual.temporizadorCancelacion);
 
   const duracionInicial =
     Math.max(0, Number(segundosRestantes) || 0) * 1000;
 
   const inicioContador = performance.now();
+
+  estadoRifaActual.fechaLimiteCancelacion =
+    Date.now() + duracionInicial;
 
   cancelarReserva.hidden = duracionInicial <= 0;
   cancelarReserva.disabled = false;
@@ -2668,11 +2672,14 @@ function iniciarContadorCancelacion(segundosRestantes) {
 
   function actualizarContador() {
 
-    const transcurrido = performance.now() - inicioContador;
-    const restante = duracionInicial - transcurrido;
+    const restante =
+      estadoRifaActual.fechaLimiteCancelacion -
+      Date.now();
 
     if (restante <= 0) {
-      clearInterval(temporizadorCancelacion);
+      clearInterval(estadoRifaActual.temporizadorCancelacion);
+      estadoRifaActual.temporizadorCancelacion = null;
+
       cancelarReserva.hidden = true;
       tiempoCancelacion.hidden = true;
       return;
@@ -2690,10 +2697,8 @@ function iniciarContadorCancelacion(segundosRestantes) {
   if (duracionInicial > 0) {
     actualizarContador();
 
-    temporizadorCancelacion = setInterval(
-      actualizarContador,
-      1000
-    );
+    estadoRifaActual.temporizadorCancelacion =
+      setInterval(actualizarContador, 1000);
   }
 }
 
@@ -2729,7 +2734,8 @@ cancelarReserva.onclick = async () => {
     if (!respuesta.ok) {
 
       if (respuesta.status === 409) {
-        clearInterval(temporizadorCancelacion);
+        clearInterval(estadoRifaActual.temporizadorCancelacion);
+        estadoRifaActual.temporizadorCancelacion = null;
         cancelarReserva.hidden = true;
         tiempoCancelacion.hidden = true;
       }
@@ -2739,7 +2745,8 @@ cancelarReserva.onclick = async () => {
       );
     }
 
-    clearInterval(temporizadorCancelacion);
+    clearInterval(estadoRifaActual.temporizadorCancelacion);
+    estadoRifaActual.temporizadorCancelacion = null;
 
     estadoRifaActual.codigoReservaActual = null;
     estadoRifaActual.telefonoReservaActual = null;
