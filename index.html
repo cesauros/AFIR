@@ -2749,6 +2749,8 @@ cancelarReserva.onclick = async () => {
         tiempoCancelacion.hidden = true;
       
         reservar.hidden = true;
+        document.getElementById("nombre").hidden = false;
+        document.getElementById("telefono").hidden = false;
         mensaje.textContent = "Esta reserva ya no está disponible.";
       
       }
