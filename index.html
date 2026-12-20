@@ -889,7 +889,9 @@ async function comprobarReservaPendiente() {
     );
 
     const resultado = await respuesta.json();
-    console.log("RESPUESTA CONSULTA RESERVA:", resultado);
+    
+    console.log("RESPUESTA COMPLETA DEL SERVIDOR:", resultado);
+    console.log("PROPIEDADES:", Object.keys(resultado));
 
     if (!respuesta.ok) return;
 
