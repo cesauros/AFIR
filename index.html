@@ -2283,7 +2283,6 @@ async function abrirRifa(id) {
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
-
   const reservaActiva = reservaCreadaEnSesion && !!enlaceNotificacion;
 
   document.getElementById("nombre").hidden = reservaActiva;
@@ -2297,12 +2296,6 @@ async function abrirRifa(id) {
   } else {
     actualizarBotonReserva();
   }
-
-if (enlaceNotificacion && reservaCreadaEnSesion) {
-  reservar.hidden = false;
-  reservar.textContent = "Notificar por WhatsApp";
-  reservar.disabled = false;
-}
 
   mensaje.textContent = "";
 
