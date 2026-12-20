@@ -2283,10 +2283,20 @@ async function abrirRifa(id) {
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
-  document.getElementById("nombre").hidden = false;
-  document.getElementById("telefono").hidden = false;
-  reservar.hidden = true;
-actualizarBotonReserva();
+
+  const reservaActiva = reservaCreadaEnSesion && !!enlaceNotificacion;
+
+  document.getElementById("nombre").hidden = reservaActiva;
+  document.getElementById("telefono").hidden = reservaActiva;
+  
+  reservar.hidden = !reservaActiva;
+  
+  if (reservaActiva) {
+    reservar.textContent = "Notificar por WhatsApp";
+    reservar.disabled = false;
+  } else {
+    actualizarBotonReserva();
+  }
 
 if (enlaceNotificacion && reservaCreadaEnSesion) {
   reservar.hidden = false;
