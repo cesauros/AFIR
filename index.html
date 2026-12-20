@@ -905,6 +905,9 @@ async function comprobarReservaPendiente() {
       mensaje.textContent = resultado.pending
         ? resultado.message
         : "";
+
+      estadoRifaActual.mensajeConfirmacion =
+        resultado.pending ? resultado.message : "";
     }
     
     // IDENTIFICAR EXCLUSIVAMENTE LOS NÚMEROS DE ESTE COMPRADOR
