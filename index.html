@@ -781,7 +781,9 @@ function obtenerEstadoRifa(id) {
     estadosRifas[id] = {
       enlaceNotificacion: null,
       reservaCreadaEnSesion: false,
-      mensajeConfirmacion: ""
+      mensajeConfirmacion: "",
+      codigoReservaActual: null,
+      telefonoReservaActual: null
     };
   }
 
@@ -868,8 +870,6 @@ let comprobandoReserva = false;
 
 // CANCELACIÓN DE RESERVAS
 
-let codigoReservaActual = null;
-let telefonoReservaActual = null;
 let temporizadorCancelacion = null;
 let fechaLimiteCancelacion = null;
 
@@ -2697,7 +2697,11 @@ function iniciarContadorCancelacion(segundosRestantes) {
 
 cancelarReserva.onclick = async () => {
 
-  if (!codigoReservaActual || !telefonoReservaActual) return;
+  if (
+    !estadoRifaActual ||
+    !estadoRifaActual.codigoReservaActual ||
+    !estadoRifaActual.telefonoReservaActual
+  ) return;
 
   cancelarReserva.disabled = true;
   cancelarReserva.textContent = "Cancelando...";
@@ -2712,8 +2716,8 @@ cancelarReserva.onclick = async () => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          reservation_code: codigoReservaActual,
-          phone: telefonoReservaActual
+          reservation_code: estadoRifaActual.codigoReservaActual,
+          phone: estadoRifaActual.telefonoReservaActual
         })
       }
     );
@@ -2735,8 +2739,8 @@ cancelarReserva.onclick = async () => {
 
     clearInterval(temporizadorCancelacion);
 
-    codigoReservaActual = null;
-    telefonoReservaActual = null;
+    estadoRifaActual.codigoReservaActual = null;
+    estadoRifaActual.telefonoReservaActual = null;
     fechaLimiteCancelacion = null;
 
     cancelarReserva.hidden = true;
@@ -2880,8 +2884,10 @@ reservar.onclick = async () => {
 
     estadoRifaActual.reservaCreadaEnSesion = true;
 
-    codigoReservaActual = resultado.reservation.reservation_code;
-    telefonoReservaActual = telefono;
+    estadoRifaActual.codigoReservaActual =
+      resultado.reservation.reservation_code;
+    
+    estadoRifaActual.telefonoReservaActual = telefono;
     
     iniciarContadorCancelacion(
       resultado.reservation.cancel_seconds_remaining
