@@ -889,11 +889,34 @@ async function comprobarReservaPendiente() {
     );
 
     const resultado = await respuesta.json();
-    
-    console.log("RESPUESTA COMPLETA DEL SERVIDOR:", resultado);
-    console.log("PROPIEDADES:", Object.keys(resultado));
+    console.log("RESPUESTA CONSULTA RESERVA:", resultado);
 
     if (!respuesta.ok) return;
+
+    // MOSTRAR CANCELACIÓN SI EXISTE UNA RESERVA
+    // Y TODAVÍA ESTÁ DENTRO DE LOS 30 MINUTOS
+    
+    if (resultado.pending && resultado.reservation) {
+    
+      estadoRifaActual.codigoReservaActual =
+        resultado.reservation.reservation_code;
+    
+      estadoRifaActual.telefonoReservaActual = telefono;
+    
+      iniciarContadorCancelacion(
+        resultado.reservation.cancel_seconds_remaining
+      );
+    
+    } else {
+    
+      clearInterval(estadoRifaActual.temporizadorCancelacion);
+    
+      estadoRifaActual.temporizadorCancelacion = null;
+    
+      cancelarReserva.hidden = true;
+      tiempoCancelacion.hidden = true;
+    
+    }
 
     if (!estadoRifaActual.reservaCreadaEnSesion) {
       reservar.hidden = resultado.pending;
