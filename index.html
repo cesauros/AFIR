@@ -1001,6 +1001,14 @@ destelloRapido.style.height = "100px";
 grid.appendChild(destelloRapido);
   
 const tablero = document.getElementById("tablero");
+
+const totalPagar = document.createElement("p");
+totalPagar.id = "totalPagar";
+totalPagar.textContent = "Total a pagar: $0";
+totalPagar.style.textAlign = "center";
+totalPagar.style.fontSize = "24px";
+
+tablero.insertAdjacentElement("afterend", totalPagar);
   
 // MOVIMIENTO ALEATORIO DEL DESTELLO
 
@@ -2622,6 +2630,12 @@ function dibujarTablero() {
       }
 
       danzaActiva = seleccionados.length > 0;
+
+      const precio = Number(rifa.ticket_price) || 0;
+
+      totalPagar.textContent =
+        "Total a pagar: $" +
+        (seleccionados.length * precio).toFixed(2);
 
       dibujarTablero();
       const botonRipple = [...grid.querySelectorAll("button.numero")]
