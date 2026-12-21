@@ -2574,11 +2574,14 @@ async function cargarNumeros() {
 
 function actualizarTotalPagar() {
 
-  const total = seleccionados.length *
-    Number(window.precioRifaActual || 0);
+  const cantidad = estadoRifaActual?.reservaCreadaEnSesion
+    ? estadoRifaActual.numerosReservaSesion.length
+    : seleccionados.length;
+
+  const total = cantidad * Number(window.precioRifaActual || 0);
 
   document.getElementById("totalPagar").textContent =
-     seleccionados.length +
+    cantidad +
     "   |   $" +
     total.toLocaleString("es-AR");
 }
