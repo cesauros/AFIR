@@ -723,6 +723,10 @@ input,
 
   <div id="progreso" hidden>0 de 100 números vendidos</div>
 
+  <div id="totalPagar" class="contador-rifa">
+    Total a pagar: $0
+  </div>
+
   <p id="leyendaReservado">Rojo: reservado</p>
 
   <input
@@ -2329,6 +2333,7 @@ async function abrirRifa(id) {
 
   cargaNumerosId++;
   seleccionados = [];
+  actualizarTotalPagar();
   numeros = [];
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
@@ -2410,6 +2415,9 @@ async function cargarRifa() {
   }
   
   const rifa = await respuesta.json();
+
+  window.precioRifaActual = Number(rifa.ticket_price) || 0;
+  actualizarTotalPagar();
 
   window.ganadorDefinido =
     Boolean(rifa.winner_name) &&
@@ -2556,6 +2564,17 @@ async function cargarNumeros() {
   }
 }
 
+function actualizarTotalPagar() {
+
+  const total = seleccionados.length *
+    Number(window.precioRifaActual || 0);
+
+  document.getElementById("totalPagar").textContent =
+    "Números seleccionados: " + seleccionados.length +
+    " | Total a pagar: $" +
+    total.toLocaleString("es-AR");
+}
+
 // DIBUJAR TABLERO
 
 function dibujarTablero() {
@@ -2606,6 +2625,8 @@ function dibujarTablero() {
       } else {
         seleccionados.push(n);
       }
+
+      actualizarTotalPagar();
       
       // ACTIVAR RESPLANDOR DORADO
       grid.classList.toggle("celebracion", seleccionados.length > 0);
