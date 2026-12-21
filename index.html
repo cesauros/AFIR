@@ -908,10 +908,15 @@ async function comprobarReservaPendiente() {
     // MOSTRAR CANCELACIÓN SI EXISTE UNA RESERVA
     // Y TODAVÍA ESTÁ DENTRO DE LOS 30 MINUTOS
     
+    const segundosRestantes = Number(
+      resultado.reservation?.cancel_seconds_remaining
+    );
+    
     if (
       resultado.pending &&
       resultado.reservation &&
-      Number(resultado.reservation.cancel_seconds_remaining) > 0
+      Number.isFinite(segundosRestantes) &&
+      segundosRestantes > 0
     ) {
     
       estadoRifaActual.codigoReservaActual =
@@ -919,15 +924,17 @@ async function comprobarReservaPendiente() {
     
       estadoRifaActual.telefonoReservaActual = telefono;
     
-      iniciarContadorCancelacion(
-        resultado.reservation.cancel_seconds_remaining
-      );
+      iniciarContadorCancelacion(segundosRestantes);
     
     } else {
     
       clearInterval(estadoRifaActual.temporizadorCancelacion);
     
       estadoRifaActual.temporizadorCancelacion = null;
+    
+      estadoRifaActual.codigoReservaActual = null;
+      estadoRifaActual.telefonoReservaActual = null;
+      estadoRifaActual.fechaLimiteCancelacion = null;
     
       cancelarReserva.hidden = true;
       tiempoCancelacion.hidden = true;
@@ -2578,14 +2585,11 @@ async function cargarNumeros() {
 
 function actualizarTotalPagar() {
 
-  const cantidad = estadoRifaActual?.reservaCreadaEnSesion
-    ? estadoRifaActual.numerosReservaSesion.length
-    : seleccionados.length;
-
-  const total = cantidad * Number(window.precioRifaActual || 0);
+  const total = seleccionados.length *
+    Number(window.precioRifaActual || 0);
 
   document.getElementById("totalPagar").textContent =
-    cantidad +
+     seleccionados.length +
     "   |   $" +
     total.toLocaleString("es-AR");
 }
