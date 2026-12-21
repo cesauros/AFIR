@@ -2442,6 +2442,9 @@ async function cargarRifa() {
     rifa.winner_number !== null &&
     rifa.winner_number !== undefined;
 
+  document.getElementById("totalPagar").hidden =
+    window.ganadorDefinido;
+
   document.getElementById("nombreRifaTablero").textContent = rifa.name;
 
   // MOSTRAR GANADOR EN EL TABLERO SI YA EXISTE
