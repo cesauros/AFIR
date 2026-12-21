@@ -969,16 +969,15 @@ async function comprobarReservaPendiente() {
       if (coincidencia) {
 
         seleccionados = [];
-        grid.querySelectorAll("button.numero.seleccionado").forEach(boton => {
-          boton.classList.remove("seleccionado");
-        });
-    
+      
         estadoRifaActual.numerosReservaSesion = coincidencia[1]
           .split(/[,\s]+/)
           .map(n => n.trim())
           .filter(n => /^\d{1,2}$/.test(n))
           .map(n => n.padStart(2, "0"));
-    
+      
+        actualizarTotalPagar();
+      
       }
     
     } else {
@@ -2585,11 +2584,15 @@ async function cargarNumeros() {
 
 function actualizarTotalPagar() {
 
-  const total = seleccionados.length *
+  const cantidad = estadoRifaActual?.mensajeConfirmacion
+    ? estadoRifaActual.numerosReservaSesion.length
+    : seleccionados.length;
+
+  const total = cantidad *
     Number(window.precioRifaActual || 0);
 
   document.getElementById("totalPagar").textContent =
-     seleccionados.length +
+    cantidad +
     "   |   $" +
     total.toLocaleString("es-AR");
 }
