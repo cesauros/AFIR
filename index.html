@@ -908,7 +908,11 @@ async function comprobarReservaPendiente() {
     // MOSTRAR CANCELACIÓN SI EXISTE UNA RESERVA
     // Y TODAVÍA ESTÁ DENTRO DE LOS 30 MINUTOS
     
-    if (resultado.pending && resultado.reservation) {
+    if (
+      resultado.pending &&
+      resultado.reservation &&
+      Number(resultado.reservation.cancel_seconds_remaining) > 0
+    ) {
     
       estadoRifaActual.codigoReservaActual =
         resultado.reservation.reservation_code;
