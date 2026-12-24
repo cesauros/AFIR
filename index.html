@@ -1049,77 +1049,93 @@ const musicaAFIR = {
 
   },
 
+  
   cambiar(ambiente) {
-
+  
     this.iniciar();
-
+  
     if (!this.contexto) return;
-
-    if (this.contexto.state !== "running") {
-
-      this.contexto.resume().then(() => {
-
-        if (this.ambienteActual !== ambiente) {
-          this.cambiar(ambiente);
-        }
-
-      }).catch(error => {
-        console.warn("Audio no disponible:", error);
-      });
-
-      return;
-
-    }
-
+  
     if (this.ambienteActual === ambiente) return;
-
-    clearInterval(this.intervalo);
-    clearTimeout(this.temporizador);
-
-    const ahora = this.contexto.currentTime;
-
-    // FUNDIDO DE SALIDA
-
-    this.volumen.gain.cancelScheduledValues(ahora);
-
-    this.volumen.gain.setValueAtTime(
-      this.volumen.gain.value,
-      ahora
-    );
-
-    this.volumen.gain.linearRampToValueAtTime(
-      0,
-      ahora + 0.8
-    );
-
+  
+    this.detener();
+  
     this.ambienteActual = ambiente;
-
-    // CAMBIO DE AMBIENTE Y FUNDIDO DE ENTRADA
-
-    this.temporizador = setTimeout(() => {
-
-      this.osciladores.forEach(o => {
-        try { o.stop(); } catch(e) {}
-      });
-
-      this.osciladores = [];
-      this.ganancias = [];
-
+  
+    const ahora = this.contexto.currentTime;
+  
+    this.volumen.gain.cancelScheduledValues(ahora);
+    this.volumen.gain.setValueAtTime(0, ahora);
+  
+    this.volumen.gain.linearRampToValueAtTime(
+      0.055,
+      ahora + 1
+    );
+  
+    const galeria = ambiente === "galeria";
+  
+    const notas = galeria
+      ? [110, 164.81, 220, 261.63, 329.63, 392]
+      : [73.42, 110, 146.83, 164.81, 220, 293.66];
+  
+    const osciladores = [];
+  
+    notas.forEach((frecuencia, i) => {
+  
+      const oscilador = this.contexto.createOscillator();
+      const ganancia = this.contexto.createGain();
+  
+      oscilador.type = i % 2 === 0 ? "triangle" : "sine";
+  
+      oscilador.frequency.value = frecuencia;
+  
+      ganancia.gain.value = i === 0 ? 0.22 : 0.07;
+  
+      oscilador.connect(ganancia);
+      ganancia.connect(this.volumen);
+  
+      oscilador.start();
+  
+      this.osciladores.push(oscilador);
+      this.ganancias.push(ganancia);
+  
+      osciladores.push(oscilador);
+  
+    });
+  
+    let pulso = 0;
+  
+    this.intervalo = setInterval(() => {
+  
+      if (!this.contexto || this.contexto.state !== "running") return;
+  
       const tiempo = this.contexto.currentTime;
-
-      this.volumen.gain.cancelScheduledValues(tiempo);
-      this.volumen.gain.setValueAtTime(0, tiempo);
-
-      this.volumen.gain.linearRampToValueAtTime(
-        0.045,
-        tiempo + 2.5
-      );
-
-      this.crearAmbiente(ambiente);
-
-    }, 850);
-
-  }
+  
+      const indice = pulso % notas.length;
+  
+      const frecuencia = notas[indice] * (pulso % 4 === 0 ? 2 : 1);
+  
+      const tono = this.contexto.createOscillator();
+      const volumenPulso = this.contexto.createGain();
+  
+      tono.type = "sine";
+      tono.frequency.setValueAtTime(frecuencia, tiempo);
+  
+      volumenPulso.gain.setValueAtTime(0.0001, tiempo);
+      volumenPulso.gain.linearRampToValueAtTime(0.045, tiempo + 0.025);
+      volumenPulso.gain.exponentialRampToValueAtTime(0.0001, tiempo + 0.32);
+  
+      tono.connect(volumenPulso);
+      volumenPulso.connect(this.volumen);
+  
+      tono.start(tiempo);
+      tono.stop(tiempo + 0.34);
+  
+      pulso++;
+  
+    }, 320);
+  
+  },
 
 };
 
