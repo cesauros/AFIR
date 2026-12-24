@@ -937,37 +937,37 @@ const musicaAFIR = {
     );
 
   },
-
+  
   crearAmbiente(ambiente) {
 
     const galeria = ambiente === "galeria";
 
     const acordes = galeria
       ? [
-          [220, 261.63, 329.63, 392],
-          [196, 246.94, 293.66, 369.99],
-          [174.61, 220, 261.63, 349.23],
+          [261.63, 329.63, 392, 523.25],
+          [220, 277.18, 329.63, 440],
+          [246.94, 329.63, 392, 493.88],
           [196, 246.94, 329.63, 392]
         ]
       : [
           [73.42, 110, 146.83, 220],
+          [82.41, 123.47, 164.81, 246.94],
           [65.41, 98, 130.81, 196],
-          [82.41, 123.47, 164.81, 220],
-          [73.42, 110, 138.59, 207.65]
+          [73.42, 110, 164.81, 220]
         ];
 
     const melodias = galeria
       ? [
-          523.25, 587.33, 659.25, 783.99,
-          659.25, 587.33, 493.88, 440,
-          523.25, 659.25, 783.99, 880
+          523.25, 659.25, 783.99, 1046.50,
+          783.99, 880, 659.25, 987.77,
+          1174.66, 987.77, 783.99, 659.25,
+          880, 1046.50, 783.99, 587.33
         ]
       : [
-          220, 246.94, 196, 164.81,
-          146.83, 196, 220, 164.81
+          220, 261.63, 293.66, 329.63,
+          392, 329.63, 440, 392,
+          329.63, 293.66, 392, 493.88
         ];
-
-    const duracion = galeria ? 9 : 7;
 
     let paso = 0;
 
@@ -975,63 +975,84 @@ const musicaAFIR = {
 
       if (this.ambienteActual !== ambiente) return;
 
-      const notas = acordes[paso % acordes.length];
+      const notas = acordes[
+        Math.floor(paso / 16) % acordes.length
+      ];
 
-      // ACORDES ATMOSFÉRICOS
+      const nota = melodias[paso % melodias.length];
 
-      notas.forEach((frecuencia, i) => {
+      // ARPEGIOS DINÁMICOS
 
-        this.pad(
-          frecuencia,
-          duracion,
-          i * 0.12,
-          galeria ? 0.16 : 0.13
-        );
+      this.tono(
+        nota,
+        0.55,
+        0,
+        "sine",
+        galeria ? 0.13 : 0.10,
+        0.012
+      );
 
-      });
+      // DESTELLOS CRISTALINOS
 
-      if (galeria) {
-
-        // MELODÍA DE PIANO SUAVE
-
-        this.piano(
-          melodias[paso % melodias.length],
-          1.8 + Math.random() * 1.5,
-          0.20
-        );
-
-        this.piano(
-          melodias[(paso + 3) % melodias.length],
-          4.5 + Math.random() * 1.5,
-          0.12
-        );
-
-      } else {
-
-        // BAJOS PROFUNDOS Y PULSACIONES
+      if (paso % 4 === 2) {
 
         this.tono(
-          notas[0] / 2,
-          2.2,
-          0,
+          nota * 2,
+          0.35,
+          0.02,
           "sine",
-          0.24,
-          0.35
+          0.045,
+          0.008
         );
+
+      }
+
+      // BAJOS RÍTMICOS
+
+      if (paso % 4 === 0) {
 
         this.tono(
           notas[0] / 2,
-          1.4,
-          2.2,
+          0.65,
+          0,
           "triangle",
-          0.15,
-          0.12
+          galeria ? 0.12 : 0.23,
+          0.035
         );
 
-        this.piano(
-          melodias[paso % melodias.length],
-          3.2,
-          0.09
+      }
+
+      // ACORDES ENVOLVENTES
+
+      if (paso % 32 === 0) {
+
+        notas.forEach((frecuencia, i) => {
+
+          this.pad(
+            frecuencia,
+            7.5,
+            i * 0.08,
+            galeria ? 0.085 : 0.065
+          );
+
+        });
+
+      }
+
+      // CAMPANILLAS ALEATORIAS
+
+      if (Math.random() > 0.72) {
+
+        const frecuencia =
+          melodias[Math.floor(Math.random() * melodias.length)];
+
+        this.tono(
+          frecuencia * 2,
+          0.8,
+          0.04,
+          "sine",
+          0.055,
+          0.01
         );
 
       }
@@ -1044,11 +1065,10 @@ const musicaAFIR = {
 
     this.intervalo = setInterval(
       reproducirCiclo,
-      duracion * 1000
+      galeria ? 240 : 210
     );
 
   },
-
   
   cambiar(ambiente) {
   
