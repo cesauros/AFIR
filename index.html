@@ -771,6 +771,118 @@ input,
 
 <script>
 
+// =====================================
+// MÚSICA AMBIENTAL AFIR
+// =====================================
+
+const musicaAFIR = {
+
+  contexto: null,
+  osciladores: [],
+  ganancias: [],
+  volumen: null,
+  ambienteActual: null,
+  intervalo: null,
+
+  iniciar() {
+
+    if (!this.contexto) {
+
+      const Audio =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!Audio) return;
+
+      this.contexto = new Audio();
+
+      this.volumen = this.contexto.createGain();
+
+      this.volumen.gain.value = 0;
+
+      this.volumen.connect(this.contexto.destination);
+    }
+
+    if (this.contexto.state === "suspended") {
+      this.contexto.resume();
+    }
+
+  },
+
+  detener() {
+
+    if (!this.contexto) return;
+
+    clearInterval(this.intervalo);
+
+    this.osciladores.forEach(o => {
+      try { o.stop(); } catch(e) {}
+    });
+
+    this.osciladores = [];
+    this.ganancias = [];
+
+    this.ambienteActual = null;
+
+  },
+
+  cambiar(ambiente) {
+
+    this.iniciar();
+
+    if (!this.contexto) return;
+
+    if (this.ambienteActual === ambiente) return;
+
+    this.detener();
+
+    this.ambienteActual = ambiente;
+
+    const ahora = this.contexto.currentTime;
+
+    this.volumen.gain.cancelScheduledValues(ahora);
+
+    this.volumen.gain.setValueAtTime(
+      0,
+      ahora
+    );
+
+    this.volumen.gain.linearRampToValueAtTime(
+      0.045,
+      ahora + 2
+    );
+
+    const notas = ambiente === "galeria"
+      ? [110, 164.81, 220, 329.63]
+      : [73.42, 110, 146.83, 220];
+
+    notas.forEach((frecuencia, i) => {
+
+      const oscilador = this.contexto.createOscillator();
+
+      const ganancia = this.contexto.createGain();
+
+      oscilador.type = "sine";
+
+      oscilador.frequency.value = frecuencia;
+
+      ganancia.gain.value = i === 0 ? 0.30 : 0.12;
+
+      oscilador.connect(ganancia);
+
+      ganancia.connect(this.volumen);
+
+      oscilador.start();
+
+      this.osciladores.push(oscilador);
+
+      this.ganancias.push(ganancia);
+
+    });
+
+  }
+
+};
+
 const API = "https://blue-poetry-7c73.cesauro.workers.dev";
 
   // =====================================
@@ -2481,6 +2593,7 @@ async function abrirRifa(id) {
 
   if (!Number.isSafeInteger(nuevoId) || nuevoId < 1) return;
 
+  musicaAFIR.cambiar("tablero");
   raffleId = nuevoId;
   reproducirSonido("abrir");
 
@@ -2638,6 +2751,7 @@ async function cargarRifa() {
 }
 
 document.getElementById("volver").onclick = () => {
+musicaAFIR.cambiar("galeria");
 reproducirSonido("volver");
   document.getElementById("nombre").hidden = false;
   document.getElementById("telefono").hidden = false;
@@ -3268,6 +3382,18 @@ setInterval(crearParticula, 65);
 
 activarMovimientoPorCursor();
 activarResaltadoMovil();
+
+document.addEventListener("pointerdown", function activarAudioInicial() {
+
+  musicaAFIR.cambiar("galeria");
+
+  document.removeEventListener(
+    "pointerdown",
+    activarAudioInicial
+  );
+
+}, { once: true });
+
 cargarRifas();
 
 setInterval(() => {
