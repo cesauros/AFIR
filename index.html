@@ -938,15 +938,19 @@ const musicaAFIR = {
 
   },
   
+  
   crearAmbiente(ambiente) {
 
     const galeria = ambiente === "galeria";
 
+    const bpm = galeria ? 132 : 148;
+    const pasoMs = 60000 / bpm / 2;
+
     const acordes = galeria
       ? [
-          [261.63, 329.63, 392, 523.25],
+          [261.63, 329.63, 392, 493.88],
           [220, 277.18, 329.63, 440],
-          [246.94, 329.63, 392, 493.88],
+          [246.94, 311.13, 392, 493.88],
           [196, 246.94, 329.63, 392]
         ]
       : [
@@ -956,117 +960,113 @@ const musicaAFIR = {
           [73.42, 110, 164.81, 220]
         ];
 
-    const melodias = galeria
-      ? [
-          523.25, 659.25, 783.99, 1046.50,
-          783.99, 880, 659.25, 987.77,
-          1174.66, 987.77, 783.99, 659.25,
-          880, 1046.50, 783.99, 587.33
-        ]
-      : [
-          220, 261.63, 293.66, 329.63,
-          392, 329.63, 440, 392,
-          329.63, 293.66, 392, 493.88
-        ];
+    const melodia = [
+      523.25, 659.25, 783.99, 880,
+      783.99, 659.25, 587.33, 659.25,
+      783.99, 987.77, 880, 783.99,
+      659.25, 587.33, 523.25, 659.25
+    ];
+
+    const bajo = [0, 2, 0, 3, 0, 2, 1, 3];
 
     let paso = 0;
 
-    const reproducirCiclo = () => {
+    const tocar = () => {
 
       if (this.ambienteActual !== ambiente) return;
 
-      const notas = acordes[
-        Math.floor(paso / 16) % acordes.length
-      ];
+      const tiempo = this.contexto.currentTime;
+      const acorde = acordes[Math.floor(paso / 16) % 4];
 
-      const nota = melodias[paso % melodias.length];
+      const nota = melodia[paso % melodia.length];
 
-      // ARPEGIOS DINÁMICOS
+      // PIANO RÍTMICO
 
-      this.tono(
-        nota,
-        0.55,
-        0,
-        "sine",
-        galeria ? 0.13 : 0.10,
-        0.012
-      );
-
-      // DESTELLOS CRISTALINOS
-
-      if (paso % 4 === 2) {
-
+      if (paso % 2 === 0) {
         this.tono(
-          nota * 2,
-          0.35,
-          0.02,
-          "sine",
-          0.045,
-          0.008
-        );
-
-      }
-
-      // BAJOS RÍTMICOS
-
-      if (paso % 4 === 0) {
-
-        this.tono(
-          notas[0] / 2,
-          0.65,
+          nota,
+          0.32,
           0,
           "triangle",
-          galeria ? 0.12 : 0.23,
-          0.035
+          galeria ? 0.12 : 0.15,
+          0.008
         );
-
       }
 
-      // ACORDES ENVOLVENTES
+      // CAMPANILLAS
 
-      if (paso % 32 === 0) {
-
-        notas.forEach((frecuencia, i) => {
-
-          this.pad(
-            frecuencia,
-            7.5,
-            i * 0.08,
-            galeria ? 0.085 : 0.065
-          );
-
-        });
-
-      }
-
-      // CAMPANILLAS ALEATORIAS
-
-      if (Math.random() > 0.72) {
-
-        const frecuencia =
-          melodias[Math.floor(Math.random() * melodias.length)];
-
+      if (paso % 4 === 2) {
         this.tono(
-          frecuencia * 2,
-          0.8,
-          0.04,
+          nota * 2,
+          0.45,
+          0,
           "sine",
-          0.055,
+          0.045,
+          0.005
+        );
+      }
+
+      // BAJO
+
+      if (paso % 4 === 0) {
+        this.tono(
+          acorde[bajo[Math.floor(paso / 2) % 8] % 4] / 2,
+          0.42,
+          0,
+          "triangle",
+          0.24,
+          0.025
+        );
+      }
+
+      // ACORDES DE FONDO
+
+      if (paso % 16 === 0) {
+        acorde.forEach((frecuencia, i) => {
+          this.tono(
+            frecuencia,
+            3.8,
+            i * 0.035,
+            "sine",
+            galeria ? 0.045 : 0.035,
+            0.5
+          );
+        });
+      }
+
+      // METALES SINTETIZADOS
+
+      if (paso % 8 === 6) {
+        this.tono(
+          acorde[2] * 2,
+          0.22,
+          0,
+          "sawtooth",
+          0.025,
+          0.025
+        );
+      }
+
+      // VARIACIONES MELÓDICAS
+
+      if (paso % 32 === 30) {
+        this.tono(
+          melodia[Math.floor(Math.random() * melodia.length)] * 2,
+          0.7,
+          0,
+          "sine",
+          0.07,
           0.01
         );
-
       }
 
       paso++;
 
     };
 
-    reproducirCiclo();
+    tocar();
 
-    this.intervalo = setInterval(
-      reproducirCiclo,
-      galeria ? 240 : 210
-    );
+    this.intervalo = setInterval(tocar, pasoMs);
 
   },
   
