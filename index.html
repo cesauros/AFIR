@@ -771,9 +771,7 @@ input,
 
 <script>
 
-// =====================================
 // MÚSICA AMBIENTAL AFIR
-// =====================================
 
 const musicaAFIR = {
 
@@ -800,6 +798,7 @@ const musicaAFIR = {
       this.volumen.gain.value = 0;
 
       this.volumen.connect(this.contexto.destination);
+
     }
 
     if (this.contexto.state === "suspended") {
@@ -831,6 +830,22 @@ const musicaAFIR = {
 
     if (!this.contexto) return;
 
+    if (this.contexto.state !== "running") {
+
+      this.contexto.resume().then(() => {
+
+        if (this.ambienteActual !== ambiente) {
+          this.cambiar(ambiente);
+        }
+
+      }).catch(error => {
+        console.warn("No se pudo activar la música:", error);
+      });
+
+      return;
+
+    }
+
     if (this.ambienteActual === ambiente) return;
 
     this.detener();
@@ -841,10 +856,7 @@ const musicaAFIR = {
 
     this.volumen.gain.cancelScheduledValues(ahora);
 
-    this.volumen.gain.setValueAtTime(
-      0,
-      ahora
-    );
+    this.volumen.gain.setValueAtTime(0, ahora);
 
     this.volumen.gain.linearRampToValueAtTime(
       0.045,
@@ -862,19 +874,16 @@ const musicaAFIR = {
       const ganancia = this.contexto.createGain();
 
       oscilador.type = "sine";
-
       oscilador.frequency.value = frecuencia;
 
       ganancia.gain.value = i === 0 ? 0.30 : 0.12;
 
       oscilador.connect(ganancia);
-
       ganancia.connect(this.volumen);
 
       oscilador.start();
 
       this.osciladores.push(oscilador);
-
       this.ganancias.push(ganancia);
 
     });
@@ -3385,14 +3394,25 @@ activarResaltadoMovil();
 
 document.addEventListener("pointerdown", function activarAudioInicial() {
 
-  musicaAFIR.cambiar("galeria");
+  musicaAFIR.iniciar();
 
-  document.removeEventListener(
-    "pointerdown",
-    activarAudioInicial
-  );
+  if (musicaAFIR.contexto &&
+      musicaAFIR.contexto.state === "running") {
 
-}, { once: true });
+    musicaAFIR.cambiar(
+      tablero.classList.contains("oculto")
+        ? "galeria"
+        : "tablero"
+    );
+
+    document.removeEventListener(
+      "pointerdown",
+      activarAudioInicial
+    );
+
+  }
+
+});
 
 cargarRifas();
 
