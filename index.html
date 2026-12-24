@@ -773,6 +773,149 @@ input,
 
 const API = "https://blue-poetry-7c73.cesauro.workers.dev";
 
+  // =====================================
+// SISTEMA DE SONIDOS AFIR
+// =====================================
+
+let contextoAudio = null;
+const sonidosReproducidos = new Map();
+const rifasCompletadasConSonido = new Set();
+
+function reproducirSonido(tipo) {
+
+  try {
+
+    const Audio =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!Audio) return;
+
+    if (!contextoAudio) {
+      contextoAudio = new Audio();
+    }
+
+    if (contextoAudio.state === "suspended") {
+      contextoAudio.resume();
+    }
+
+    const ahora = contextoAudio.currentTime;
+
+    const sonidos = {
+
+      seleccionar: [
+        [720, 0.07, 0, "sine"]
+      ],
+
+      deseleccionar: [
+        [420, 0.07, 0, "sine"]
+      ],
+
+      abrir: [
+        [440, 0.10, 0, "sine"],
+        [660, 0.13, 0.10, "sine"]
+      ],
+
+      volver: [
+        [550, 0.10, 0, "sine"],
+        [390, 0.13, 0.10, "sine"]
+      ],
+
+      procesando: [
+        [520, 0.12, 0, "triangle"]
+      ],
+
+      exito: [
+        [660, 0.12, 0, "sine"],
+        [880, 0.16, 0.12, "sine"],
+        [1100, 0.22, 0.25, "sine"]
+      ],
+
+      error: [
+        [260, 0.15, 0, "triangle"],
+        [190, 0.20, 0.15, "triangle"]
+      ],
+
+      cancelar: [
+        [650, 0.12, 0, "sine"],
+        [440, 0.18, 0.13, "sine"]
+      ],
+
+      whatsapp: [
+        [740, 0.10, 0, "sine"],
+        [980, 0.15, 0.10, "sine"]
+      ],
+
+      colision: [
+        [950, 0.07, 0, "triangle"]
+      ],
+
+      completo: [
+        [523, 0.16, 0, "sine"],
+        [659, 0.16, 0.15, "sine"],
+        [784, 0.16, 0.30, "sine"],
+        [1047, 0.35, 0.45, "sine"]
+      ],
+
+      agotado: [
+        [400, 0.18, 0, "triangle"],
+        [300, 0.25, 0.18, "triangle"]
+      ]
+
+    };
+
+    const notas = sonidos[tipo];
+
+    if (!notas) return;
+
+    // EVITAR REPETICIONES EXCESIVAS
+
+    const limite = tipo === "colision" ? 500 : 100;
+
+    const ultima = sonidosReproducidos.get(tipo) || 0;
+
+    if (performance.now() - ultima < limite) return;
+
+    sonidosReproducidos.set(tipo, performance.now());
+
+    notas.forEach(([frecuencia, duracion, retraso, onda]) => {
+
+      const oscilador = contextoAudio.createOscillator();
+      const volumen = contextoAudio.createGain();
+
+      const inicio = ahora + retraso;
+
+      oscilador.type = onda;
+      oscilador.frequency.setValueAtTime(
+        frecuencia,
+        inicio
+      );
+
+      volumen.gain.setValueAtTime(0.0001, inicio);
+
+      volumen.gain.exponentialRampToValueAtTime(
+        0.12,
+        inicio + 0.015
+      );
+
+      volumen.gain.exponentialRampToValueAtTime(
+        0.0001,
+        inicio + duracion
+      );
+
+      oscilador.connect(volumen);
+      volumen.connect(contextoAudio.destination);
+
+      oscilador.start(inicio);
+      oscilador.stop(inicio + duracion + 0.02);
+
+    });
+
+  } catch (error) {
+    console.warn("Audio no disponible:", error);
+  }
+
+}
+
 let seleccionados = [];
 let numeros = [];
 let imagenPuzzle = "";
@@ -1694,6 +1837,7 @@ function detectarColisiones() {
     // CAMBIAR DIRECCIÓN DE TODOS LOS IMPLICADOS
 
     if (colisionados.size > 0) {
+      reproducirSonido("colision");
 
     // SEPARACIÓN TEMPORAL DE LOS PUNTOS 1 Y 2
 
@@ -2338,6 +2482,7 @@ async function abrirRifa(id) {
   if (!Number.isSafeInteger(nuevoId) || nuevoId < 1) return;
 
   raffleId = nuevoId;
+  reproducirSonido("abrir");
 
   estadoRifaActual = obtenerEstadoRifa(raffleId);
   cancelarReserva.hidden = !estadoRifaActual.codigoReservaActual;
@@ -2493,6 +2638,7 @@ async function cargarRifa() {
 }
 
 document.getElementById("volver").onclick = () => {
+reproducirSonido("volver");
   document.getElementById("nombre").hidden = false;
   document.getElementById("telefono").hidden = false;
   
@@ -2546,6 +2692,21 @@ async function cargarNumeros() {
     }
 
     numeros = datos;
+
+      const vendidosTotales = datos.filter(
+        x => x.status === "sold"
+      ).length;
+  
+      if (
+        vendidosTotales === 100 &&
+        !rifasCompletadasConSonido.has(idSolicitado)
+      ) {
+  
+        rifasCompletadasConSonido.add(idSolicitado);
+  
+        reproducirSonido("completo");
+  
+      }
 
     seleccionados = seleccionados.filter(n => {
       const item = numeros.find(x => x.number === n);
@@ -2647,8 +2808,10 @@ function dibujarTablero() {
 
       if (seleccionados.includes(n)) {
         seleccionados = seleccionados.filter(x => x !== n);
+        reproducirSonido("deseleccionar");
       } else {
         seleccionados.push(n);
+        reproducirSonido("seleccionar");
       }
 
       actualizarTotalPagar();
@@ -2756,6 +2919,7 @@ function iniciarContadorCancelacion(segundosRestantes) {
       Date.now();
 
     if (restante <= 0) {
+      reproducirSonido("agotado");
       clearInterval(estadoRifaActual.temporizadorCancelacion);
       estadoRifaActual.temporizadorCancelacion = null;
 
@@ -2839,6 +3003,7 @@ cancelarReserva.onclick = async () => {
       );
     }
 
+    reproducirSonido("cancelar");
     clearInterval(estadoRifaActual.temporizadorCancelacion);
     estadoRifaActual.temporizadorCancelacion = null;
 
@@ -2890,6 +3055,7 @@ reservar.onclick = async () => {
 
   // SEGUNDO CLIC: ABRIR WHATSAPP
   if (estadoRifaActual.enlaceNotificacion) {
+    reproducirSonido("whatsapp");
     window.open(estadoRifaActual.enlaceNotificacion, "_blank");
   
     celebracionActiva = false;
@@ -2940,6 +3106,7 @@ reservar.onclick = async () => {
 
   reservar.disabled = true;
   reservar.textContent = "Procesando reserva...";
+  reproducirSonido("procesando");
 
   try {
 
@@ -2978,6 +3145,7 @@ reservar.onclick = async () => {
       );
     }
 
+    reproducirSonido("exito");
     estadoRifaActual.reservaCreadaEnSesion = true;
 
     estadoRifaActual.codigoReservaActual =
@@ -3037,7 +3205,8 @@ reservar.onclick = async () => {
     }
 
   } catch(error) {
-
+    reproducirSonido("error");
+    
     mensaje.textContent = error.message;
     reservar.textContent = "Confirmar reserva";
     reservar.disabled = false;
