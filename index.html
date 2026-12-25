@@ -776,12 +776,38 @@ input,
 const musicaAFIR = {
 
   contexto: null,
-  osciladores: [],
-  ganancias: [],
-  volumen: null,
-  ambienteActual: null,
+  master: null,
+  compresor: null,
+  delay: null,
+  feedback: null,
   intervalo: null,
-  temporizador: null,
+  ambienteActual: null,
+  paso: 0,
+
+  bpm: 112,
+
+  // Progresiones armónicas originales
+  progresiones: {
+    galeria: [
+      [48, 55, 60, 64, 67],
+      [45, 52, 57, 60, 64],
+      [41, 48, 53, 57, 60],
+      [43, 50, 55, 59, 62]
+    ],
+
+    tablero: [
+      [48, 55, 60, 64, 67],
+      [41, 48, 53, 57, 60],
+      [43, 50, 55, 59, 62],
+      [45, 52, 57, 60, 64]
+    ]
+  },
+
+  // Escalas pentatónicas
+  melodias: {
+    galeria: [72, 76, 79, 84, 79, 76, 74, 76],
+    tablero: [72, 76, 79, 84, 88, 84, 79, 76]
+  },
 
   iniciar() {
 
@@ -794,11 +820,33 @@ const musicaAFIR = {
 
       this.contexto = new Audio();
 
-      this.volumen = this.contexto.createGain();
+      this.master = this.contexto.createGain();
+      this.master.gain.value = 0;
 
-      this.volumen.gain.value = 0;
+      this.compresor = this.contexto.createDynamicsCompressor();
 
-      this.volumen.connect(this.contexto.destination);
+      this.compresor.threshold.value = -22;
+      this.compresor.knee.value = 18;
+      this.compresor.ratio.value = 3;
+      this.compresor.attack.value = 0.015;
+      this.compresor.release.value = 0.25;
+
+      this.delay = this.contexto.createDelay(1);
+      this.delay.delayTime.value = 0.28;
+
+      this.feedback = this.contexto.createGain();
+      this.feedback.gain.value = 0.20;
+
+      const retorno = this.contexto.createGain();
+      retorno.gain.value = 0.12;
+
+      this.delay.connect(this.feedback);
+      this.feedback.connect(this.delay);
+      this.delay.connect(retorno);
+      retorno.connect(this.compresor);
+
+      this.master.connect(this.compresor);
+      this.compresor.connect(this.contexto.destination);
 
     }
 
@@ -808,354 +856,280 @@ const musicaAFIR = {
 
   },
 
-  detener() {
+  frecuencia(nota) {
+    return 440 * Math.pow(2, (nota - 69) / 12);
+  },
 
-    clearInterval(this.intervalo);
-    clearTimeout(this.temporizador);
+  tono(nota, duracion, volumen, onda, filtro = 5000) {
 
-    this.osciladores.forEach(o => {
-      try { o.stop(); } catch(e) {}
-    });
+    const t = this.contexto.currentTime;
 
-    this.osciladores = [];
-    this.ganancias = [];
+    const osc = this.contexto.createOscillator();
+    const envolvente = this.contexto.createGain();
+    const filtroNodo = this.contexto.createBiquadFilter();
 
-    this.ambienteActual = null;
+    osc.type = onda;
+    osc.frequency.setValueAtTime(
+      this.frecuencia(nota),
+      t
+    );
 
-    if (this.volumen && this.contexto) {
+    filtroNodo.type = "lowpass";
+    filtroNodo.frequency.value = filtro;
+    filtroNodo.Q.value = 0.7;
 
-      const ahora = this.contexto.currentTime;
+    envolvente.gain.setValueAtTime(0.0001, t);
 
-      this.volumen.gain.cancelScheduledValues(ahora);
-      this.volumen.gain.setValueAtTime(0, ahora);
+    envolvente.gain.exponentialRampToValueAtTime(
+      volumen,
+      t + 0.025
+    );
+
+    envolvente.gain.exponentialRampToValueAtTime(
+      0.0001,
+      t + duracion
+    );
+
+    osc.connect(filtroNodo);
+    filtroNodo.connect(envolvente);
+
+    envolvente.connect(this.master);
+
+    // Envío discreto al delay
+    const envio = this.contexto.createGain();
+    envio.gain.value = 0.20;
+
+    envolvente.connect(envio);
+    envio.connect(this.delay);
+
+    osc.start(t);
+    osc.stop(t + duracion + 0.05);
+
+    osc.onended = () => {
+      osc.disconnect();
+      filtroNodo.disconnect();
+      envolvente.disconnect();
+      envio.disconnect();
+    };
+
+  },
+
+  bombo() {
+
+    const t = this.contexto.currentTime;
+
+    const osc = this.contexto.createOscillator();
+    const gain = this.contexto.createGain();
+
+    osc.type = "sine";
+
+    osc.frequency.setValueAtTime(115, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.20, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+
+    osc.connect(gain);
+    gain.connect(this.master);
+
+    osc.start(t);
+    osc.stop(t + 0.24);
+
+  },
+
+  percusion() {
+
+    const t = this.contexto.currentTime;
+
+    const buffer = this.contexto.createBuffer(
+      1,
+      Math.floor(this.contexto.sampleRate * 0.12),
+      this.contexto.sampleRate
+    );
+
+    const datos = buffer.getChannelData(0);
+
+    for (let i = 0; i < datos.length; i++) {
+      datos[i] = Math.random() * 2 - 1;
+    }
+
+    const ruido = this.contexto.createBufferSource();
+    const filtro = this.contexto.createBiquadFilter();
+    const gain = this.contexto.createGain();
+
+    ruido.buffer = buffer;
+
+    filtro.type = "highpass";
+    filtro.frequency.value = 7500;
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.035, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.10);
+
+    ruido.connect(filtro);
+    filtro.connect(gain);
+    gain.connect(this.master);
+
+    ruido.start(t);
+
+  },
+
+  tocarPaso() {
+
+    if (!this.contexto ||
+        this.contexto.state !== "running") return;
+
+    const galeria = this.ambienteActual === "galeria";
+
+    const progresion = this.progresiones[this.ambienteActual];
+
+    const bpm = galeria ? 112 : 124;
+
+    const acorde = progresion[
+      Math.floor(this.paso / 16) % progresion.length
+    ];
+
+    const posicion = this.paso % 16;
+
+    // BOMBO: base rítmica
+    if (posicion % 4 === 0) {
+      this.bombo();
+    }
+
+    // PERCUSIÓN: movimiento sutil
+    if (posicion % 2 === 1) {
+      this.percusion();
+    }
+
+    // BAJO: pulso armónico
+    if (posicion % 4 === 0) {
+
+      this.tono(
+        acorde[0] - 12,
+        0.42,
+        galeria ? 0.085 : 0.12,
+        "triangle",
+        550
+      );
 
     }
 
-  },
+    // ACORDES: atmósfera de casino
+    if (posicion === 0 || posicion === 8) {
 
-  tono(frecuencia, duracion, retraso, tipo, intensidad, ataque) {
+      acorde.slice(1).forEach((nota, i) => {
 
-    const ahora = this.contexto.currentTime;
-    const inicio = ahora + retraso;
+        this.tono(
+          nota,
+          1.5,
+          galeria ? 0.027 : 0.035,
+          "sine",
+          3200
+        );
 
-    const oscilador = this.contexto.createOscillator();
-    const ganancia = this.contexto.createGain();
+      });
 
-    oscilador.type = tipo;
-    oscilador.frequency.setValueAtTime(frecuencia, inicio);
+    }
 
-    ganancia.gain.setValueAtTime(0.0001, inicio);
+    // ARPEGIO CRISTALINO
+    const secuencia = galeria
+      ? [4, 3, 2, 3, 4, 2, 1, 2]
+      : [4, 2, 3, 1, 4, 3, 2, 1];
 
-    ganancia.gain.exponentialRampToValueAtTime(
-      intensidad,
-      inicio + ataque
-    );
+    const indice = secuencia[posicion % 8];
 
-    ganancia.gain.exponentialRampToValueAtTime(
-      0.0001,
-      inicio + duracion
-    );
+    if (posicion % 2 === 0) {
 
-    oscilador.connect(ganancia);
-    ganancia.connect(this.volumen);
+      this.tono(
+        acorde[indice] + 12,
+        0.55,
+        galeria ? 0.065 : 0.075,
+        "sine",
+        6500
+      );
 
-    oscilador.start(inicio);
-    oscilador.stop(inicio + duracion + 0.05);
+    }
 
-    this.osciladores.push(oscilador);
-    this.ganancias.push(ganancia);
+    // MELODÍA SECUNDARIA
+    if (posicion % 4 === 2) {
 
-    oscilador.onended = () => {
+      const melodia = this.melodias[this.ambienteActual];
 
-      const posicion = this.osciladores.indexOf(oscilador);
+      const nota = melodia[
+        Math.floor(this.paso / 2) % melodia.length
+      ];
 
-      if (posicion !== -1) {
-        this.osciladores.splice(posicion, 1);
-        this.ganancias.splice(posicion, 1);
-      }
+      this.tono(
+        nota,
+        galeria ? 0.42 : 0.32,
+        galeria ? 0.045 : 0.055,
+        "triangle",
+        4800
+      );
 
-      try { oscilador.disconnect(); } catch(e) {}
-      try { ganancia.disconnect(); } catch(e) {}
+    }
 
-    };
-
-  },
-
-  piano(frecuencia, retraso, intensidad = 0.18) {
-
-    // Piano sintetizado con armónicos
-
-    this.tono(
-      frecuencia,
-      2.8,
-      retraso,
-      "sine",
-      intensidad,
-      0.008
-    );
-
-    this.tono(
-      frecuencia * 2,
-      1.2,
-      retraso,
-      "triangle",
-      intensidad * 0.22,
-      0.008
-    );
-
-    this.tono(
-      frecuencia * 3,
-      0.65,
-      retraso,
-      "sine",
-      intensidad * 0.06,
-      0.008
-    );
+    this.paso++;
 
   },
 
-  pad(frecuencia, duracion, retraso, intensidad = 0.16) {
+  detener() {
 
-    // Capas atmosféricas envolventes
+    clearInterval(this.intervalo);
+    this.intervalo = null;
 
-    this.tono(
-      frecuencia,
-      duracion,
-      retraso,
-      "sine",
-      intensidad,
-      1.8
-    );
+    if (!this.contexto || !this.master) return;
 
-    this.tono(
-      frecuencia * 1.003,
-      duracion,
-      retraso,
-      "triangle",
-      intensidad * 0.16,
-      2
-    );
+    const t = this.contexto.currentTime;
+
+    this.master.gain.cancelScheduledValues(t);
+    this.master.gain.setTargetAtTime(0, t, 0.18);
+
+    this.ambienteActual = null;
 
   },
-  
-  
-  crearAmbiente(ambiente) {
 
-    const galeria = ambiente === "galeria";
+  cambiar(ambiente) {
 
-    const bpm = galeria ? 132 : 148;
-    const pasoMs = 60000 / bpm / 2;
+    if (ambiente !== "galeria" &&
+        ambiente !== "tablero") return;
 
-    const acordes = galeria
-      ? [
-          [261.63, 329.63, 392, 493.88],
-          [220, 277.18, 329.63, 440],
-          [246.94, 311.13, 392, 493.88],
-          [196, 246.94, 329.63, 392]
-        ]
-      : [
-          [73.42, 110, 146.83, 220],
-          [82.41, 123.47, 164.81, 246.94],
-          [65.41, 98, 130.81, 196],
-          [73.42, 110, 164.81, 220]
-        ];
+    this.iniciar();
 
-    const melodia = [
-      523.25, 659.25, 783.99, 880,
-      783.99, 659.25, 587.33, 659.25,
-      783.99, 987.77, 880, 783.99,
-      659.25, 587.33, 523.25, 659.25
-    ];
+    if (!this.contexto) return;
 
-    const bajo = [0, 2, 0, 3, 0, 2, 1, 3];
+    if (this.ambienteActual === ambiente) return;
 
-    let paso = 0;
+    clearInterval(this.intervalo);
 
-    const tocar = () => {
+    const t = this.contexto.currentTime;
+
+    this.master.gain.cancelScheduledValues(t);
+    this.master.gain.setTargetAtTime(0, t, 0.08);
+
+    this.ambienteActual = ambiente;
+    this.paso = 0;
+
+    const bpm = ambiente === "galeria" ? 112 : 124;
+
+    const intervalo = 60000 / bpm / 4;
+
+    this.intervalo = setInterval(() => {
 
       if (this.ambienteActual !== ambiente) return;
 
-      const tiempo = this.contexto.currentTime;
-      const acorde = acordes[Math.floor(paso / 16) % 4];
+      this.tocarPaso();
 
-      const nota = melodia[paso % melodia.length];
+    }, intervalo);
 
-      // PIANO RÍTMICO
-
-      if (paso % 2 === 0) {
-        this.tono(
-          nota,
-          0.32,
-          0,
-          "triangle",
-          galeria ? 0.12 : 0.15,
-          0.008
-        );
-      }
-
-      // CAMPANILLAS
-
-      if (paso % 4 === 2) {
-        this.tono(
-          nota * 2,
-          0.45,
-          0,
-          "sine",
-          0.045,
-          0.005
-        );
-      }
-
-      // BAJO
-
-      if (paso % 4 === 0) {
-        this.tono(
-          acorde[bajo[Math.floor(paso / 2) % 8] % 4] / 2,
-          0.42,
-          0,
-          "triangle",
-          0.24,
-          0.025
-        );
-      }
-
-      // ACORDES DE FONDO
-
-      if (paso % 16 === 0) {
-        acorde.forEach((frecuencia, i) => {
-          this.tono(
-            frecuencia,
-            3.8,
-            i * 0.035,
-            "sine",
-            galeria ? 0.045 : 0.035,
-            0.5
-          );
-        });
-      }
-
-      // METALES SINTETIZADOS
-
-      if (paso % 8 === 6) {
-        this.tono(
-          acorde[2] * 2,
-          0.22,
-          0,
-          "sawtooth",
-          0.025,
-          0.025
-        );
-      }
-
-      // VARIACIONES MELÓDICAS
-
-      if (paso % 32 === 30) {
-        this.tono(
-          melodia[Math.floor(Math.random() * melodia.length)] * 2,
-          0.7,
-          0,
-          "sine",
-          0.07,
-          0.01
-        );
-      }
-
-      paso++;
-
-    };
-
-    tocar();
-
-    this.intervalo = setInterval(tocar, pasoMs);
-
-  },
-  
-  cambiar(ambiente) {
-  
-    this.iniciar();
-  
-    if (!this.contexto) return;
-  
-    if (this.ambienteActual === ambiente) return;
-  
-    this.detener();
-  
-    this.ambienteActual = ambiente;
-  
-    const ahora = this.contexto.currentTime;
-  
-    this.volumen.gain.cancelScheduledValues(ahora);
-    this.volumen.gain.setValueAtTime(0, ahora);
-  
-    this.volumen.gain.linearRampToValueAtTime(
-      0.055,
-      ahora + 1
+    this.master.gain.setTargetAtTime(
+      0.65,
+      t + 0.25,
+      0.8
     );
-  
-    const galeria = ambiente === "galeria";
-  
-    const notas = galeria
-      ? [110, 164.81, 220, 261.63, 329.63, 392]
-      : [73.42, 110, 146.83, 164.81, 220, 293.66];
-  
-    const osciladores = [];
-  
-    notas.forEach((frecuencia, i) => {
-  
-      const oscilador = this.contexto.createOscillator();
-      const ganancia = this.contexto.createGain();
-  
-      oscilador.type = i % 2 === 0 ? "triangle" : "sine";
-  
-      oscilador.frequency.value = frecuencia;
-  
-      ganancia.gain.value = i === 0 ? 0.22 : 0.07;
-  
-      oscilador.connect(ganancia);
-      ganancia.connect(this.volumen);
-  
-      oscilador.start();
-  
-      this.osciladores.push(oscilador);
-      this.ganancias.push(ganancia);
-  
-      osciladores.push(oscilador);
-  
-    });
-  
-    let pulso = 0;
-  
-    this.intervalo = setInterval(() => {
-  
-      if (!this.contexto || this.contexto.state !== "running") return;
-  
-      const tiempo = this.contexto.currentTime;
-  
-      const indice = pulso % notas.length;
-  
-      const frecuencia = notas[indice] * (pulso % 4 === 0 ? 2 : 1);
-  
-      const tono = this.contexto.createOscillator();
-      const volumenPulso = this.contexto.createGain();
-  
-      tono.type = "sine";
-      tono.frequency.setValueAtTime(frecuencia, tiempo);
-  
-      volumenPulso.gain.setValueAtTime(0.0001, tiempo);
-      volumenPulso.gain.linearRampToValueAtTime(0.045, tiempo + 0.025);
-      volumenPulso.gain.exponentialRampToValueAtTime(0.0001, tiempo + 0.32);
-  
-      tono.connect(volumenPulso);
-      volumenPulso.connect(this.volumen);
-  
-      tono.start(tiempo);
-      tono.stop(tiempo + 0.34);
-  
-      pulso++;
-  
-    }, 320);
-  
-  },
+
+  }
 
 };
 
