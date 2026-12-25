@@ -771,8 +771,6 @@ input,
 
 <script>
 
-// MÚSICA AMBIENTAL AFIR
-
 const musicaAFIR = {
 
   contexto: null,
@@ -780,53 +778,91 @@ const musicaAFIR = {
   compresor: null,
   delay: null,
   feedback: null,
+  reverb: null,
   intervalo: null,
   ambienteActual: null,
   paso: 0,
 
+  // Cada ambiente tiene su propia velocidad.
   bpm: 112,
 
-  // Progresiones armónicas originales
+  // =====================================================
+  // COMPOSICIONES ARMÓNICAS
+  // Las notas son MIDI. Los acordes incluyen extensiones.
+  // =====================================================
+
   progresiones: {
-  galeria: [
-    [48, 55, 60, 64, 67, 71],
-    [45, 52, 57, 60, 64, 67],
-    [41, 48, 53, 57, 60, 64],
-    [43, 50, 55, 59, 62, 67],
-    [40, 47, 52, 55, 59, 64],
-    [45, 52, 57, 60, 64, 69],
-    [38, 45, 50, 53, 57, 62],
-    [43, 50, 55, 59, 62, 67]
-  ],
 
-  tablero: [
-    [48, 55, 60, 64, 67, 71],
-    [40, 47, 52, 55, 59, 64],
-    [43, 50, 55, 59, 62, 67],
-    [45, 52, 57, 60, 64, 69],
-    [41, 48, 53, 57, 60, 64],
-    [38, 45, 50, 53, 57, 62],
-    [43, 50, 55, 59, 62, 67],
-    [48, 55, 60, 64, 67, 71]
-  ]
-},
+    // GALERÍA: sofisticación jazz lounge.
+    // Fmaj9 - Em7b5 - A7b9 - Dm9
+    galeria: [
+      [41, 48, 52, 55, 60, 64, 67],
+      [40, 47, 50, 55, 58, 62, 65],
+      [45, 52, 56, 59, 62, 66, 71],
+      [38, 45, 48, 53, 57, 60, 64],
 
-  // Escalas pentatónicas
+      [43, 50, 53, 57, 60, 64, 67],
+      [38, 45, 48, 52, 55, 59, 62],
+      [41, 48, 52, 55, 59, 62, 67],
+      [36, 43, 47, 50, 53, 57, 60]
+    ],
+
+    // TABLEROS: casino moderno, más tensión y movimiento.
+    tablero: [
+      [43, 50, 54, 57, 60, 64, 67],
+      [40, 47, 50, 55, 59, 62, 65],
+      [38, 45, 49, 53, 57, 60, 64],
+      [41, 48, 52, 55, 59, 62, 67],
+
+      [36, 43, 47, 50, 53, 57, 60],
+      [41, 48, 52, 55, 58, 62, 65],
+      [43, 50, 54, 57, 60, 64, 69],
+      [38, 45, 49, 53, 57, 60, 64]
+    ]
+
+  },
+
+  // =====================================================
+  // MELODÍAS
+  // Frases de 64 pasos. No son arpegios de acordes.
+  // -1 representa silencio.
+  // =====================================================
+
   melodias: {
-  galeria: [
-    76, 79, 84, 83, 79, 76, 72, 74,
-    76, 79, 81, 84, 88, 84, 81, 79,
-    76, 74, 72, 76, 79, 83, 84, 88,
-    86, 84, 81, 79, 76, 74, 72, 76
-  ],
 
-  tablero: [
-    79, 84, 88, 86, 84, 79, 76, 79,
-    81, 84, 88, 91, 88, 86, 84, 81,
-    79, 76, 79, 83, 84, 88, 91, 93,
-    91, 88, 86, 84, 81, 79, 76, 79
-  ]
-},
+    galeria: [
+      76, -1, 79, 83, 84, -1, 88, 86,
+      84, 83, 79, -1, 81, 84, 88, -1,
+
+      91, 88, 86, 84, -1, 83, 79, 76,
+      79, 81, 84, -1, 88, 86, 84, -1,
+
+      76, 79, 83, -1, 84, 88, 91, 88,
+      86, -1, 84, 83, 79, 81, 84, -1,
+
+      88, 91, 93, -1, 91, 88, 84, 83,
+      81, 84, 88, -1, 86, 84, 79, 76
+    ],
+
+    tablero: [
+      79, -1, 84, 88, 91, 88, -1, 86,
+      84, 81, -1, 84, 88, 91, 93, -1,
+
+      88, 86, 84, -1, 88, 91, 95, 93,
+      91, 88, -1, 86, 84, 88, 91, -1,
+
+      93, 91, 88, 86, -1, 88, 91, 96,
+      93, 91, -1, 88, 86, 84, 81, -1,
+
+      79, 84, 88, -1, 91, 93, 96, 93,
+      91, 88, 86, -1, 84, 81, 79, -1
+    ]
+
+  },
+
+  // =====================================================
+  // INICIALIZACIÓN
+  // =====================================================
 
   iniciar() {
 
@@ -842,27 +878,67 @@ const musicaAFIR = {
       this.master = this.contexto.createGain();
       this.master.gain.value = 0;
 
-      this.compresor = this.contexto.createDynamicsCompressor();
+      this.compresor =
+        this.contexto.createDynamicsCompressor();
 
-      this.compresor.threshold.value = -22;
-      this.compresor.knee.value = 18;
+      this.compresor.threshold.value = -24;
+      this.compresor.knee.value = 20;
       this.compresor.ratio.value = 3;
-      this.compresor.attack.value = 0.015;
-      this.compresor.release.value = 0.25;
+      this.compresor.attack.value = 0.025;
+      this.compresor.release.value = 0.35;
 
+      // Delay estéreo no disponible en todos los navegadores:
+      // se utiliza una línea mono de ambiente.
       this.delay = this.contexto.createDelay(1);
-      this.delay.delayTime.value = 0.28;
+      this.delay.delayTime.value = 0.38;
 
       this.feedback = this.contexto.createGain();
-      this.feedback.gain.value = 0.20;
+      this.feedback.gain.value = 0.18;
 
       const retorno = this.contexto.createGain();
-      retorno.gain.value = 0.12;
+      retorno.gain.value = 0.10;
 
       this.delay.connect(this.feedback);
       this.feedback.connect(this.delay);
       this.delay.connect(retorno);
       retorno.connect(this.compresor);
+
+      // Reverb por convolución.
+      this.reverb = this.contexto.createConvolver();
+
+      const duracion = 2.8;
+      const longitud =
+        Math.floor(this.contexto.sampleRate * duracion);
+
+      const buffer = this.contexto.createBuffer(
+        2,
+        longitud,
+        this.contexto.sampleRate
+      );
+
+      for (let canal = 0; canal < 2; canal++) {
+
+        const datos = buffer.getChannelData(canal);
+
+        for (let i = 0; i < longitud; i++) {
+
+          const decaimiento =
+            Math.pow(1 - i / longitud, 3.5);
+
+          datos[i] =
+            (Math.random() * 2 - 1) * decaimiento;
+
+        }
+
+      }
+
+      this.reverb.buffer = buffer;
+
+      const reverbGain = this.contexto.createGain();
+      reverbGain.gain.value = 0.16;
+
+      this.reverb.connect(reverbGain);
+      reverbGain.connect(this.compresor);
 
       this.master.connect(this.compresor);
       this.compresor.connect(this.contexto.destination);
@@ -879,7 +955,21 @@ const musicaAFIR = {
     return 440 * Math.pow(2, (nota - 69) / 12);
   },
 
-  tono(nota, duracion, volumen, onda, filtro = 5000) {
+  // =====================================================
+  // INSTRUMENTOS
+  // =====================================================
+
+  tono(
+    nota,
+    duracion,
+    volumen,
+    onda = "sine",
+    filtro = 5000,
+    envio = 0.15,
+    ataque = 0.04
+  ) {
+
+    if (!this.contexto) return;
 
     const t = this.contexto.currentTime;
 
@@ -895,13 +985,13 @@ const musicaAFIR = {
 
     filtroNodo.type = "lowpass";
     filtroNodo.frequency.value = filtro;
-    filtroNodo.Q.value = 0.7;
+    filtroNodo.Q.value = 0.8;
 
     envolvente.gain.setValueAtTime(0.0001, t);
 
     envolvente.gain.exponentialRampToValueAtTime(
       volumen,
-      t + 0.025
+      t + ataque
     );
 
     envolvente.gain.exponentialRampToValueAtTime(
@@ -911,29 +1001,82 @@ const musicaAFIR = {
 
     osc.connect(filtroNodo);
     filtroNodo.connect(envolvente);
-
     envolvente.connect(this.master);
 
-    // Envío discreto al delay
-    const envio = this.contexto.createGain();
-    envio.gain.value = 0.20;
+    if (envio > 0) {
 
-    envolvente.connect(envio);
-    envio.connect(this.delay);
+      const envioNodo = this.contexto.createGain();
+      envioNodo.gain.value = envio;
+
+      envolvente.connect(envioNodo);
+      envioNodo.connect(this.delay);
+      envioNodo.connect(this.reverb);
+
+    }
 
     osc.start(t);
-    osc.stop(t + duracion + 0.05);
+    osc.stop(t + duracion + 0.08);
 
     osc.onended = () => {
       osc.disconnect();
       filtroNodo.disconnect();
       envolvente.disconnect();
-      envio.disconnect();
     };
 
   },
 
-  bombo() {
+  // Piano eléctrico sintetizado por capas.
+  piano(nota, duracion, volumen) {
+
+    this.tono(
+      nota,
+      duracion,
+      volumen,
+      "triangle",
+      4200,
+      0.20,
+      0.008
+    );
+
+    this.tono(
+      nota + 12,
+      duracion * 0.65,
+      volumen * 0.19,
+      "sine",
+      6500,
+      0.28,
+      0.012
+    );
+
+  },
+
+  // Bajo cálido con armónicos controlados.
+  bajo(nota, duracion, volumen) {
+
+    this.tono(
+      nota,
+      duracion,
+      volumen,
+      "triangle",
+      380,
+      0.04,
+      0.025
+    );
+
+    this.tono(
+      nota + 12,
+      duracion * 0.65,
+      volumen * 0.12,
+      "sine",
+      600,
+      0,
+      0.02
+    );
+
+  },
+
+  // Percusión suave y oscura.
+  golpe() {
 
     const t = this.contexto.currentTime;
 
@@ -942,144 +1085,214 @@ const musicaAFIR = {
 
     osc.type = "sine";
 
-    osc.frequency.setValueAtTime(115, t);
-    osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    osc.frequency.setValueAtTime(100, t);
+    osc.frequency.exponentialRampToValueAtTime(
+      43,
+      t + 0.16
+    );
 
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.20, t + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    gain.gain.exponentialRampToValueAtTime(
+      0.11,
+      t + 0.012
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      t + 0.25
+    );
 
     osc.connect(gain);
     gain.connect(this.master);
 
     osc.start(t);
-    osc.stop(t + 0.24);
+    osc.stop(t + 0.27);
 
   },
 
-  percusion() {
+  ruido(volumen = 0.012) {
 
     const t = this.contexto.currentTime;
 
+    const longitud = Math.floor(
+      this.contexto.sampleRate * 0.09
+    );
+
     const buffer = this.contexto.createBuffer(
       1,
-      Math.floor(this.contexto.sampleRate * 0.12),
+      longitud,
       this.contexto.sampleRate
     );
 
     const datos = buffer.getChannelData(0);
 
-    for (let i = 0; i < datos.length; i++) {
+    for (let i = 0; i < longitud; i++) {
       datos[i] = Math.random() * 2 - 1;
     }
 
-    const ruido = this.contexto.createBufferSource();
+    const fuente = this.contexto.createBufferSource();
     const filtro = this.contexto.createBiquadFilter();
     const gain = this.contexto.createGain();
 
-    ruido.buffer = buffer;
+    fuente.buffer = buffer;
 
-    filtro.type = "highpass";
-    filtro.frequency.value = 7500;
+    filtro.type = "bandpass";
+    filtro.frequency.value = 8500;
+    filtro.Q.value = 0.7;
 
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.035, t + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.10);
+    gain.gain.setValueAtTime(volumen, t);
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      t + 0.08
+    );
 
-    ruido.connect(filtro);
+    fuente.connect(filtro);
     filtro.connect(gain);
     gain.connect(this.master);
 
-    ruido.start(t);
+    fuente.start(t);
 
   },
 
+  // =====================================================
+  // COMPOSICIÓN Y SECUENCIACIÓN
+  // =====================================================
+
   tocarPaso() {
 
-    if (!this.contexto ||
-        this.contexto.state !== "running") return;
+    if (
+      !this.contexto ||
+      this.contexto.state !== "running"
+    ) return;
 
     const galeria = this.ambienteActual === "galeria";
 
-    const progresion = this.progresiones[this.ambienteActual];
+    const progresion =
+      this.progresiones[this.ambienteActual];
 
-    const bpm = galeria ? 112 : 124;
+    const melodia =
+      this.melodias[this.ambienteActual];
 
-    const acorde = progresion[
-      Math.floor(this.paso / 16) % progresion.length
-    ];
+    const posicion = this.paso % 64;
 
-    const posicion = this.paso % 16;
+    const compas = Math.floor(this.paso / 16);
 
-    // BOMBO: base rítmica
-    if (posicion % 4 === 0) {
-      this.bombo();
+    const acorde =
+      progresion[compas % progresion.length];
+
+    const pulso = posicion % 16;
+
+    // BOMBO: discreto, con acentos variables.
+    if (pulso === 0 || (!galeria && pulso === 10)) {
+      this.golpe();
     }
 
-    // BAJO: pulso armónico
-    if (posicion % 4 === 0) {
+    // BAJO: síncopa y movimiento armónico.
+    if (pulso === 0 || pulso === 6 || pulso === 12) {
 
-      this.tono(
-        acorde[0] - 12,
-        0.42,
-        galeria ? 0.085 : 0.12,
-        "triangle",
-        550
+      const notaBajo =
+        pulso === 12
+          ? acorde[0] - 5
+          : acorde[0] - 12;
+
+      this.bajo(
+        notaBajo,
+        0.55,
+        galeria ? 0.085 : 0.105
       );
 
     }
 
-    // ACORDES: atmósfera de casino
-    if (posicion === 0 || posicion === 8) {
+    // ACORDES: inversiones y extensiones.
+    if (pulso === 0 || pulso === 8) {
 
-      acorde.slice(1).forEach((nota, i) => {
+      const notas = acorde.slice(1);
 
-        this.tono(
-          nota,
-          1.5,
-          galeria ? 0.027 : 0.035,
-          "sine",
-          3200
+      notas.forEach((nota, i) => {
+
+        // Distribución de voces más abierta.
+        const desplazamiento =
+          galeria
+            ? (i >= 4 ? 12 : 0)
+            : (i >= 3 ? 12 : 0);
+
+        this.piano(
+          nota + desplazamiento,
+          galeria ? 2.0 : 1.45,
+          galeria ? 0.017 : 0.020
         );
 
       });
 
     }
 
-    // ARPEGIO CRISTALINO
-    const secuencia = galeria
-      ? [4, 3, 2, 3, 4, 2, 1, 2]
-      : [4, 2, 3, 1, 4, 3, 2, 1];
+    // CONTRATIEMPOS: percusión sutil.
+    if (
+      (pulso === 4 || pulso === 12) &&
+      (galeria ? pulso === 12 : true)
+    ) {
+      this.ruido(galeria ? 0.006 : 0.012);
+    }
 
-    const indice = secuencia[posicion % 8];
+    // MELODÍA PRINCIPAL.
+    // Las notas -1 son silencios deliberados.
+    const nota = melodia[posicion];
 
-    if (posicion % 2 === 0) {
+    if (nota !== -1) {
+
+      // Variación tímbrica según el ambiente.
+      if (galeria) {
+
+        this.piano(
+          nota,
+          0.65,
+          0.045
+        );
+
+      } else {
+
+        this.tono(
+          nota,
+          0.42,
+          0.048,
+          "triangle",
+          3600,
+          0.19,
+          0.035
+        );
+
+      }
+
+    }
+
+    // Respuestas musicales ocasionales.
+    // Pequeñas notas complementarias.
+    if (
+      galeria &&
+      (posicion === 14 || posicion === 46)
+    ) {
 
       this.tono(
-        acorde[indice] + 12,
-        0.55,
-        galeria ? 0.065 : 0.075,
+        acorde[5] + 12,
+        0.85,
+        0.025,
         "sine",
-        6500
+        5200,
+        0.35,
+        0.08
       );
 
     }
 
-    // MELODÍA SECUNDARIA
-    if (posicion % 4 === 2) {
+    if (
+      !galeria &&
+      (posicion === 14 || posicion === 30 ||
+       posicion === 46 || posicion === 62)
+    ) {
 
-      const melodia = this.melodias[this.ambienteActual];
-
-      const nota = melodia[
-        Math.floor(this.paso / 2) % melodia.length
-      ];
-
-      this.tono(
-        nota,
-        galeria ? 0.42 : 0.32,
-        galeria ? 0.045 : 0.055,
-        "triangle",
-        4800
+      this.piano(
+        acorde[4] + 12,
+        0.42,
+        0.025
       );
 
     }
@@ -1087,6 +1300,10 @@ const musicaAFIR = {
     this.paso++;
 
   },
+
+  // =====================================================
+  // CONTROL
+  // =====================================================
 
   detener() {
 
@@ -1098,7 +1315,12 @@ const musicaAFIR = {
     const t = this.contexto.currentTime;
 
     this.master.gain.cancelScheduledValues(t);
-    this.master.gain.setTargetAtTime(0, t, 0.18);
+
+    this.master.gain.setTargetAtTime(
+      0,
+      t,
+      0.18
+    );
 
     this.ambienteActual = null;
 
@@ -1106,8 +1328,10 @@ const musicaAFIR = {
 
   cambiar(ambiente) {
 
-    if (ambiente !== "galeria" &&
-        ambiente !== "tablero") return;
+    if (
+      ambiente !== "galeria" &&
+      ambiente !== "tablero"
+    ) return;
 
     this.iniciar();
 
@@ -1120,12 +1344,18 @@ const musicaAFIR = {
     const t = this.contexto.currentTime;
 
     this.master.gain.cancelScheduledValues(t);
-    this.master.gain.setTargetAtTime(0, t, 0.08);
+
+    this.master.gain.setTargetAtTime(
+      0,
+      t,
+      0.08
+    );
 
     this.ambienteActual = ambiente;
     this.paso = 0;
 
-    const bpm = ambiente === "galeria" ? 112 : 124;
+    const bpm =
+      ambiente === "galeria" ? 112 : 124;
 
     const intervalo = 60000 / bpm / 4;
 
